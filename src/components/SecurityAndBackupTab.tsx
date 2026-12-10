@@ -24,6 +24,7 @@ import {
 } from '../db/backupService'
 import type { ThemePreference } from '../db/types'
 import { formatShortItalianDate, getTodayIsoDate } from '../utils/format'
+import { InstallAppButton } from './InstallAppButton'
 
 export function SecurityAndBackupTab() {
   const vault = useVaultState()
@@ -654,26 +655,12 @@ export function SecurityAndBackupTab() {
       </section>
 
       {/* SEZIONE 3: INSTALLAZIONE PWA ANDROID & PRIVACY */}
-      <section className="space-y-2 rounded-2xl border border-white/10 bg-[#151e1b] p-4 text-xs text-slate-300">
+      <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#151e1b] p-4 text-xs text-slate-300">
         <div className="flex items-center gap-2 font-bold text-white">
           <Smartphone className="h-4 w-4 text-[#52c4a8]" />
-          <span>Installa come App su Android (Offline)</span>
+          <span>Installa come App (Offline)</span>
         </div>
-        <ol className="list-decimal space-y-1 pl-4 text-[11px] text-slate-400 leading-relaxed">
-          <li>
-            Pubblica i file statici gratis su <strong>GitHub Pages</strong> (in
-            HTTPS, necessario per le PWA su Android).
-          </li>
-          <li>
-            Apri l&rsquo;indirizzo in <strong>Chrome su Android</strong>, tocca il
-            menu <strong>⋮</strong> e scegli{' '}
-            <strong>Installa app / Aggiungi a schermata Home</strong>.
-          </li>
-          <li>
-            Dopo la prima apertura funziona anche completamente{' '}
-            <strong>offline</strong> e nessun dato lascia mai il tuo telefono.
-          </li>
-        </ol>
+        <InstallAppButton compact />
       </section>
     </div>
   )

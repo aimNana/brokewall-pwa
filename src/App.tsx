@@ -5,6 +5,7 @@ import { BottomNav, type AppTab } from './components/BottomNav'
 import { CategoriesManager } from './components/CategoriesManager'
 import { HomeDashboard } from './components/HomeDashboard'
 import { ImportStatementView } from './components/ImportStatementView'
+import { InstallAppButton } from './components/InstallAppButton'
 import { LockScreen } from './components/LockScreen'
 import {
   MovementsView,
@@ -224,6 +225,8 @@ export function App() {
                 Importa file, regole, categorie, sicurezza e backup
               </p>
             </header>
+
+            <InstallAppButton compact />
 
             <div className="grid grid-cols-2 gap-2">
               <button
