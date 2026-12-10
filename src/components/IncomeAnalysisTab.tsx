@@ -145,60 +145,56 @@ export function IncomeAnalysisTab({
             chartType={chartType}
             onToggleChartType={onToggleChartType}
             onSelectItem={(id) => setSelectedIncomeCatId(id)}
-          />
-
-          {summary.incomeByCategory.length > 0 && (
-            <section className="space-y-2">
-              <h3 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Dettaglio entrate
-              </h3>
-              <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]">
-                {summary.incomeByCategory.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedIncomeCatId(cat.id)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/5"
-                  >
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span
-                            className="h-3 w-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: cat.color }}
+            footer={
+              summary.incomeByCategory.length > 0 ? (
+                <div className="divide-y divide-white/5">
+                  {summary.incomeByCategory.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedIncomeCatId(cat.id)}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3 text-left transition hover:bg-white/5"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span
+                              className="h-3 w-3 shrink-0 rounded-full"
+                              style={{ backgroundColor: cat.color }}
+                            />
+                            <span className="truncate text-sm font-semibold text-white">
+                              {cat.name}
+                            </span>
+                            <span className="text-[11px] text-slate-500">
+                              ({cat.transactionCount})
+                            </span>
+                          </div>
+                          <div className="shrink-0 tabular-nums">
+                            <span className="text-sm font-bold text-emerald-300">
+                              {formatCurrencyCents(cat.amountCents)}
+                            </span>
+                            <span className="ml-2 text-xs text-slate-400">
+                              {formatItalianPercent(cat.percentage)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.max(2, Math.min(100, cat.percentage))}%`,
+                              backgroundColor: cat.color,
+                            }}
                           />
-                          <span className="truncate text-sm font-semibold text-white">
-                            {cat.name}
-                          </span>
-                          <span className="text-[11px] text-slate-500">
-                            ({cat.transactionCount})
-                          </span>
-                        </div>
-                        <div className="shrink-0 tabular-nums">
-                          <span className="text-sm font-bold text-emerald-300">
-                            {formatCurrencyCents(cat.amountCents)}
-                          </span>
-                          <span className="ml-2 text-xs text-slate-400">
-                            {formatItalianPercent(cat.percentage)}
-                          </span>
                         </div>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(2, Math.min(100, cat.percentage))}%`,
-                            backgroundColor: cat.color,
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
+                    </button>
+                  ))}
+                </div>
+              ) : undefined
+            }
+          />
 
           <section className="space-y-2">
             <h3 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">

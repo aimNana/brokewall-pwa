@@ -25,6 +25,7 @@ export interface CreateManualTransactionInput {
   categoryId: string | null
   subcategoryId: string | null
   note?: string
+  reimbursedCents?: number
 }
 
 export async function createManualTransaction(
@@ -63,6 +64,13 @@ export async function createManualTransaction(
     originalDescription: cleanName,
     customName: cleanName,
     note: input.note?.trim() || undefined,
+    reimbursedCents:
+      input.type === 'expense' &&
+      input.reimbursedCents &&
+      input.reimbursedCents > 0 &&
+      input.reimbursedCents < input.amountCents
+        ? input.reimbursedCents
+        : undefined,
     categoryId: resolvedCategoryId,
     subcategoryId: resolvedSubcategoryId,
     status: hasCategory ? 'categorized' : 'uncategorized',
@@ -391,6 +399,32 @@ export async function dismissTransferPair(
         updatedAt: now,
       })
     }
+  })
+  await session?.reloadFromDexie()
+}
+
+export async function dismissReimbursementSuggestion(
+  database: SpeseDatabase,
+  txId: string,
+): Promise<void> {
+  const now = Date.now()
+  const session = getVaultSession(database)
+  if (session?.isEncryptedActive()) {
+    const data = session.getUnlockedData()
+    await session.commitEncryptedData({
+      ...data,
+      transactions: data.transactions.map((t) =>
+        t.id === txId
+          ? { ...t, reimbursementDismissed: true, updatedAt: now }
+          : t,
+      ),
+    })
+    return
+  }
+
+  await database.transactions.update(txId, {
+    reimbursementDismissed: true,
+    updatedAt: now,
   })
   await session?.reloadFromDexie()
 }

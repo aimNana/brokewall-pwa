@@ -49,6 +49,8 @@ export interface Transaction {
   importBatchId?: string
   /** Se true, la coppia di possibile trasferimento è stata confermata come normale */
   transferIgnoredDismissed?: boolean
+  /** Se true, il suggerimento di possibile rimborso è stato scartato dall'utente */
+  reimbursementDismissed?: boolean
   /** Quota rimborsata da altri (riduce la spesa netta effettiva) */
   reimbursedCents?: number
   /** Divisione parziale in altre categorie (la differenza resta nella categoria principale) */

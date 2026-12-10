@@ -1,4 +1,4 @@
-import { Check, FolderPlus, Plus, Sparkles, X } from 'lucide-react'
+import { Check, FolderPlus, Plus, Scissors, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   createMacroCategory,
@@ -32,6 +32,8 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
   const [subcategoryId, setSubcategoryId] = useState<string | null>(null)
   const [manualOverride, setManualOverride] = useState(false)
   const [note, setNote] = useState('')
+  const [showSplitBox, setShowSplitBox] = useState(false)
+  const [reimbursedInput, setReimbursedInput] = useState('')
 
   // Creazione categoria al volo
   const [creatingCatMode, setCreatingCatMode] = useState<'none' | 'macro' | 'sub'>('none')
@@ -96,6 +98,8 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
     setName('')
     setAmountInput('')
     setNote('')
+    setReimbursedInput('')
+    setShowSplitBox(false)
     setCategoryId(null)
     setSubcategoryId(null)
     setManualOverride(false)
@@ -126,6 +130,18 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
       return
     }
 
+    let finalReimbursedCents = 0
+    if (finalType === 'expense' && reimbursedInput.trim()) {
+      const parsedReimb = parseItalianAmountToCents(reimbursedInput)
+      if (parsedReimb === null || parsedReimb >= finalAmountCents) {
+        setError(
+          'La quota rimborsata deve essere valida e inferiore al totale pagato',
+        )
+        return
+      }
+      finalReimbursedCents = parsedReimb
+    }
+
     setSaving(true)
     try {
       const saved = await createManualTransaction(db, {
@@ -136,6 +152,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
         categoryId: activeCategoryId,
         subcategoryId: activeSubcategoryId,
         note,
+        reimbursedCents: finalReimbursedCents || undefined,
       })
 
       const savedCat = saved.categoryId ? byId.get(saved.categoryId) : null
@@ -531,6 +548,91 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
             placeholder="Nota (opzionale)"
             className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
           />
+
+          {/* Opzione rapida spesa divisa / rimborso */}
+          {effectiveType === 'expense' && (
+            <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-2.5">
+              <button
+                type="button"
+                onClick={() => setShowSplitBox((v) => !v)}
+                className="flex w-full items-center justify-between text-xs font-medium text-slate-300"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Scissors className="h-3.5 w-3.5 text-[#52c4a8]" />
+                  Qualcuno ti ridà una parte? (Dividi)
+                </span>
+                <span className="text-[11px] text-[#52c4a8]">
+                  {showSplitBox ? 'Nascondi' : 'Apri'}
+                </span>
+              </button>
+
+              {showSplitBox && (() => {
+                const liveTotal =
+                  (amountInput.trim()
+                    ? parseItalianAmountToCents(amountInput)
+                    : parsedQuick?.amountCents) ?? 0
+                const liveReimb = reimbursedInput.trim()
+                  ? (parseItalianAmountToCents(reimbursedInput) ?? 0)
+                  : 0
+                const net = Math.max(0, liveTotal - liveReimb)
+
+                return (
+                  <div className="mt-2.5 space-y-2 border-t border-white/10 pt-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-slate-400">
+                        Dividi alla pari:
+                      </span>
+                      {[2, 3, 4].map((people) => (
+                        <button
+                          key={people}
+                          type="button"
+                          disabled={liveTotal <= 0}
+                          onClick={() => {
+                            const myShare = Math.round(liveTotal / people)
+                            const othersShare = liveTotal - myShare
+                            setReimbursedInput(
+                              (othersShare / 100).toFixed(2).replace('.', ','),
+                            )
+                          }}
+                          className="rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-40"
+                        >
+                          ÷ {people}
+                        </button>
+                      ))}
+                      {reimbursedInput && (
+                        <button
+                          type="button"
+                          onClick={() => setReimbursedInput('')}
+                          className="ml-auto text-[11px] text-slate-400 hover:text-slate-200"
+                        >
+                          Azzera
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={reimbursedInput}
+                        onChange={(e) => setReimbursedInput(e.target.value)}
+                        placeholder="Quota che ti ridanno (€)"
+                        className="flex-1 rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                      />
+                      {liveTotal > 0 && (
+                        <span className="shrink-0 text-[11px] text-slate-300 tabular-nums">
+                          Tua quota:{' '}
+                          <strong className="text-[#6bd9be]">
+                            {formatCurrencyCents(net)}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
+            </div>
+          )}
 
           {/* Bottoni Salva */}
           <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">

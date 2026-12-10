@@ -8,7 +8,7 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import { BarChart2, PieChart } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Bar, Doughnut } from 'react-chartjs-2'
 import type { ChartType } from '../db/types'
 import { formatItalianPercent } from '../utils/aggregations'
@@ -32,6 +32,7 @@ interface CategoryDistributionChartProps {
   chartType: ChartType
   onToggleChartType: (next: ChartType) => void
   onSelectItem?: (id: string) => void
+  footer?: ReactNode
 }
 
 export function CategoryDistributionChart({
@@ -42,6 +43,7 @@ export function CategoryDistributionChart({
   chartType,
   onToggleChartType,
   onSelectItem,
+  footer,
 }: CategoryDistributionChartProps) {
   const chartData = useMemo(
     () => ({
@@ -182,10 +184,10 @@ export function CategoryDistributionChart({
         <div className="relative mx-auto h-52 w-52">
           <Doughnut data={chartData} options={doughnutOptions} />
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="max-w-[110px] truncate text-[11px] font-medium text-slate-400">
+            <span className="max-w-[115px] truncate text-[11px] font-semibold uppercase tracking-wide text-slate-400">
               {centerLabel}
             </span>
-            <span className="mt-0.5 text-base font-bold text-white tabular-nums">
+            <span className="mt-0.5 text-lg font-extrabold text-white tabular-nums">
               {formatCurrencyCents(totalCents)}
             </span>
           </div>
@@ -197,6 +199,10 @@ export function CategoryDistributionChart({
         >
           <Bar data={chartData} options={barOptions} />
         </div>
+      )}
+
+      {footer && (
+        <div className="mt-4 border-t border-white/10 pt-2">{footer}</div>
       )}
     </div>
   )

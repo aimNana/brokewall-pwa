@@ -21,7 +21,10 @@ import {
 } from '../db/transactionService'
 import type { Category, FlowKind, RecurringPeriod, Transaction } from '../db/types'
 import { useCategories } from '../hooks/useCategories'
-import { getEffectiveAmountCents } from '../utils/aggregations'
+import {
+  formatSplitSummaryText,
+  getEffectiveAmountCents,
+} from '../utils/aggregations'
 import { formatCurrencyCents, formatShortItalianDate } from '../utils/format'
 import {
   normalizeTextForRule,
@@ -295,6 +298,11 @@ export function MovementsView({
             const isExpense = tx.type === 'expense'
             const isSelected = selectedSet.has(tx.id)
             const isRenaming = renamingId === tx.id
+            const splitSummary = formatSplitSummaryText(
+              tx,
+              categoriesById,
+              formatCurrencyCents,
+            )
 
             return (
               <div
@@ -363,6 +371,12 @@ export function MovementsView({
                           </span>
                         )}
                       </div>
+
+                      {splitSummary && (
+                        <div className="mt-1 text-[11px] font-medium text-[#52c4a8]">
+                          {splitSummary}
+                        </div>
+                      )}
 
                       {tx.note && (
                         <div className="mt-1 text-[11px] text-slate-400">

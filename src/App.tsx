@@ -177,6 +177,21 @@ export function App() {
                 backupReminderSnoozedUntil: Date.now() + sevenDaysMs,
               })
             }}
+            isLightTheme={
+              (vault.settings.theme ?? 'dark') === 'light' ||
+              ((vault.settings.theme ?? 'dark') === 'auto' &&
+                typeof window !== 'undefined' &&
+                window.matchMedia?.('(prefers-color-scheme: light)').matches)
+            }
+            onToggleTheme={() => {
+              const curLight =
+                (vault.settings.theme ?? 'dark') === 'light' ||
+                ((vault.settings.theme ?? 'dark') === 'auto' &&
+                  window.matchMedia?.('(prefers-color-scheme: light)').matches)
+              void appVault.updateSettings({
+                theme: curLight ? 'dark' : 'light',
+              })
+            }}
           />
         )}
 
@@ -210,54 +225,85 @@ export function App() {
               </p>
             </header>
 
-            <div className="grid grid-cols-4 gap-1 rounded-2xl border border-white/10 bg-[#151e1b] p-1">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setSettingsSubTab('import')}
-                className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition ${
+                className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'import'
-                    ? 'bg-[#45b398]/20 text-[#7de4ca]'
-                    : 'text-slate-400'
+                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
+                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <Upload className="h-3.5 w-3.5" />
-                Importa
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
+                  <Upload className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold">Importa</div>
+                  <div className="truncate text-[10px] opacity-75">
+                    CSV, Excel, PDF
+                  </div>
+                </div>
               </button>
+
               <button
                 type="button"
                 onClick={() => setSettingsSubTab('rules')}
-                className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition ${
+                className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'rules'
-                    ? 'bg-[#45b398]/20 text-[#7de4ca]'
-                    : 'text-slate-400'
+                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
+                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                Regole
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold">Regole</div>
+                  <div className="truncate text-[10px] opacity-75">
+                    Auto-categorie
+                  </div>
+                </div>
               </button>
+
               <button
                 type="button"
                 onClick={() => setSettingsSubTab('categories')}
-                className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition ${
+                className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'categories'
-                    ? 'bg-[#45b398]/20 text-[#7de4ca]'
-                    : 'text-slate-400'
+                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
+                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <FolderTree className="h-3.5 w-3.5" />
-                Categorie
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
+                  <FolderTree className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold">Categorie</div>
+                  <div className="truncate text-[10px] opacity-75">
+                    Macro e sottocat.
+                  </div>
+                </div>
               </button>
+
               <button
                 type="button"
                 onClick={() => setSettingsSubTab('backup')}
-                className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition ${
+                className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'backup'
-                    ? 'bg-[#45b398]/20 text-[#7de4ca]'
-                    : 'text-slate-400'
+                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
+                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Sicurezza
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
+                  <ShieldCheck className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold">Sicurezza</div>
+                  <div className="truncate text-[10px] opacity-75">
+                    AES-256, Backup, Tema
+                  </div>
+                </div>
               </button>
             </div>
 

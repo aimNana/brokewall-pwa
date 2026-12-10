@@ -205,6 +205,38 @@ export function SplitTransactionSheet({
               placeholder="Es. 75,00 (su una cena da 100 €)"
               className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2.5 text-sm text-white focus:border-[#45b398] focus:outline-none"
             />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400">
+                Dividi alla pari:
+              </span>
+              {[2, 3, 4].map((people) => {
+                const myShare = Math.round(transaction.amountCents / people)
+                const othersShare = transaction.amountCents - myShare
+                return (
+                  <button
+                    key={people}
+                    type="button"
+                    onClick={() =>
+                      setReimbursedInput(
+                        (othersShare / 100).toFixed(2).replace('.', ','),
+                      )
+                    }
+                    className="rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
+                  >
+                    ÷ {people}
+                  </button>
+                )
+              })}
+              {reimbursedInput && (
+                <button
+                  type="button"
+                  onClick={() => setReimbursedInput('')}
+                  className="ml-auto text-[11px] text-slate-400 hover:text-slate-200"
+                >
+                  Azzera
+                </button>
+              )}
+            </div>
             <p className="text-[11px] text-slate-400">
               Spesa netta a tuo carico:{' '}
               <strong className="text-[#6bd9be]">

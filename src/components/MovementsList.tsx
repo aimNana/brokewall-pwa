@@ -2,7 +2,10 @@ import { Trash2 } from 'lucide-react'
 import { db } from '../db/database'
 import { deleteTransaction } from '../db/transactionService'
 import type { Category, Transaction } from '../db/types'
-import { getEffectiveAmountCents } from '../utils/aggregations'
+import {
+  formatSplitSummaryText,
+  getEffectiveAmountCents,
+} from '../utils/aggregations'
 import { formatCurrencyCents, formatShortItalianDate } from '../utils/format'
 
 interface MovementsListProps {
@@ -36,6 +39,11 @@ export function MovementsList({
         const isSplitOrReimbursed =
           Boolean(tx.reimbursedCents) ||
           Boolean(tx.splits && tx.splits.length > 0)
+        const splitSummary = formatSplitSummaryText(
+          tx,
+          categoriesById,
+          formatCurrencyCents,
+        )
 
         return (
           <div
@@ -72,6 +80,11 @@ export function MovementsList({
                     </span>
                   )}
                 </div>
+                {splitSummary && (
+                  <div className="mt-0.5 truncate text-[11px] text-[#52c4a8]">
+                    {splitSummary}
+                  </div>
+                )}
                 {tx.note && (
                   <div className="mt-0.5 truncate text-[11px] text-slate-500">
                     {tx.note}

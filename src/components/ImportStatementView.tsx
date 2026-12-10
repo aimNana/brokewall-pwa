@@ -33,6 +33,7 @@ import { useCategories } from '../hooks/useCategories'
 import { useRules } from '../hooks/useRules'
 import { parseExcelBuffer, parsePdfBuffer } from '../utils/excelAndPdfImport'
 import { formatCurrencyCents, formatShortItalianDate } from '../utils/format'
+import { findMatchingSplitExpenseForIncome } from '../utils/reimbursementDetector'
 import { normalizeTextForRule } from '../utils/rulesEngine'
 import {
   SAMPLE_BANK_SPLIT_CSV,
@@ -62,6 +63,16 @@ export function ImportStatementView({
         (a, b) => b.importedAt - a.importedAt,
       ),
     [vault.data.importBatches],
+  )
+  const splitExpensesInDb = useMemo(
+    () =>
+      vault.data.transactions.filter(
+        (t) =>
+          t.type === 'expense' &&
+          t.status !== 'ignored' &&
+          (t.reimbursedCents ?? 0) > 0,
+      ),
+    [vault.data.transactions],
   )
   const [undoToast, setUndoToast] = useState<string | null>(null)
 
@@ -984,6 +995,17 @@ export function ImportStatementView({
                 row.originalDescription.toLowerCase().includes('paypal') ||
                 macro?.name.toLowerCase() === 'paypal' ||
                 sub?.name.toLowerCase() === 'paypal'
+              const reimbMatch =
+                !row.isDuplicate &&
+                !isExpense &&
+                row.status !== 'ignored'
+                  ? findMatchingSplitExpenseForIncome(
+                      row.date,
+                      row.amountCents,
+                      row.categoryId,
+                      splitExpensesInDb,
+                    )
+                  : null
 
               return (
                 <div
@@ -1022,6 +1044,11 @@ export function ImportStatementView({
                           {row.isLikelyTransfer && !row.isDuplicate && (
                             <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-200">
                               Possibile giroconto
+                            </span>
+                          )}
+                          {reimbMatch && (
+                            <span className="rounded bg-[#45b398]/20 px-1.5 py-0.5 text-[10px] text-[#7de4ca]">
+                              Possibile rimborso di {reimbMatch.expense.customName}
                             </span>
                           )}
                         </div>

@@ -225,3 +225,22 @@ export function summarizePeriod(
 export function formatItalianPercent(value: number): string {
   return `${value.toFixed(1).replace('.', ',')}%`
 }
+
+export function formatSplitSummaryText(
+  tx: Transaction,
+  categoriesById: Map<string, Category>,
+  formatCents: (cents: number) => string,
+): string | null {
+  const parts: string[] = []
+  if (tx.reimbursedCents && tx.reimbursedCents > 0) {
+    parts.push(`Rimborso: ${formatCents(tx.reimbursedCents)}`)
+  }
+  if (tx.splits && tx.splits.length > 0) {
+    const splitTexts = tx.splits.map((s) => {
+      const m = s.categoryId ? categoriesById.get(s.categoryId) : null
+      return `${formatCents(s.amountCents)} ${m?.name ?? 'Altro'}`
+    })
+    parts.push(`Divisa: ${splitTexts.join(', ')}`)
+  }
+  return parts.length > 0 ? parts.join(' · ') : null
+}
