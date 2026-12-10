@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+}
+
+/* Tema Chiaro pulito e leggibile */
+html.theme-light body,
+html.theme-light .bg-\[\#0d1311\],
+html.theme-light .bg-\[\#0d1311\]\/70,
+html.theme-light .bg-\[\#0d1311\]\/80,
+html.theme-light .bg-\[\#0d1311\]\/60,
+html.theme-light .bg-\[\#0d1311\]\/40,
+html.theme-light .bg-\[\#0d1311\]\/50 {
+  background-color: #f2f6f5 !important;
+  color: #0f172a !important;
+}
+
+html.theme-light .bg-\[\#151e1b\],
+html.theme-light .bg-\[\#151e1b\]\/50,
+html.theme-light .bg-\[\#182420\],
+html.theme-light .bg-\[\#182622\],
+html.theme-light .bg-\[\#14231e\] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.theme-light .bg-\[\#131b18\]\/95 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.theme-light .bg-\[\#121816\] {
+  background-color: #e9efed !important;
+}
+
+html.theme-light .border-\[\#0d1311\] {
+  border-color: #f2f6f5 !important;
+}
+
+html.theme-light .border-white\/10,
+html.theme-light .border-white\/15,
+html.theme-light .border-white\/5,
+html.theme-light .divide-white\/5 > :not(:last-child) {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.theme-light .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+html.theme-light .bg-white\/10,
+html.theme-light .bg-white\/15 {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.theme-light .text-white {
+  color: #0f172a !important;
+}
+
+html.theme-light .text-slate-100,
+html.theme-light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.theme-light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.theme-light .text-slate-400,
+html.theme-light .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.theme-light .text-rose-300,
+html.theme-light .text-rose-200 {
+  color: #be123c !important;
+}
+
+html.theme-light .text-emerald-300,
+html.theme-light .text-emerald-200,
+html.theme-light .text-\[\#6bd9be\],
+html.theme-light .text-\[\#7de4ca\],
+html.theme-light .text-\[\#52c4a8\] {
+  color: #0f766e !important;
+}
+
+html.theme-light .text-amber-300,
+html.theme-light .text-amber-200,
+html.theme-light .text-amber-100 {
+  color: #b45309 !important;
+}
+
+html.theme-light .text-sky-300,
+html.theme-light .text-sky-200,
+html.theme-light .text-sky-100 {
+  color: #0369a1 !important;
+}
+
+html.theme-light .text-violet-300,
+html.theme-light .text-violet-200 {
+  color: #6d28d9 !important;
+}
+
+html.theme-light input[type='date']::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+/* Mantieni bianco il testo dentro badge solidi colorati anche in tema chiaro */
+html.theme-light .bg-\[\#ef745c\],
+html.theme-light .bg-\[\#45b398\] {
+  color: #ffffff !important;
+}

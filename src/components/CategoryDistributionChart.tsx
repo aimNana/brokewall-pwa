@@ -1,0 +1,203 @@
+import {
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  LinearScale,
+  Tooltip,
+  type ChartOptions,
+} from 'chart.js'
+import { BarChart2, PieChart } from 'lucide-react'
+import { useMemo } from 'react'
+import { Bar, Doughnut } from 'react-chartjs-2'
+import type { ChartType } from '../db/types'
+import { formatItalianPercent } from '../utils/aggregations'
+import { formatCurrencyCents } from '../utils/format'
+
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip)
+
+export interface ChartSliceItem {
+  id: string
+  name: string
+  color: string
+  amountCents: number
+  percentage: number
+}
+
+interface CategoryDistributionChartProps {
+  title: string
+  centerLabel: string
+  totalCents: number
+  items: ChartSliceItem[]
+  chartType: ChartType
+  onToggleChartType: (next: ChartType) => void
+  onSelectItem?: (id: string) => void
+}
+
+export function CategoryDistributionChart({
+  title,
+  centerLabel,
+  totalCents,
+  items,
+  chartType,
+  onToggleChartType,
+  onSelectItem,
+}: CategoryDistributionChartProps) {
+  const chartData = useMemo(
+    () => ({
+      labels: items.map((i) => i.name),
+      datasets: [
+        {
+          data: items.map((i) => i.amountCents / 100),
+          backgroundColor: items.map((i) => i.color),
+          borderColor: '#151e1b',
+          borderWidth: chartType === 'doughnut' ? 2 : 0,
+          borderRadius: chartType === 'horizontalBar' ? 6 : 0,
+        },
+      ],
+    }),
+    [items, chartType],
+  )
+
+  const doughnutOptions = useMemo<ChartOptions<'doughnut'>>(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d1311',
+          borderColor: 'rgba(255,255,255,0.12)',
+          borderWidth: 1,
+          titleColor: '#f8fafc',
+          bodyColor: '#cbd5e1',
+          callbacks: {
+            label: (ctx) => {
+              const item = items[ctx.dataIndex]
+              if (!item) return ''
+              return ` ${formatCurrencyCents(item.amountCents)} (${formatItalianPercent(item.percentage)})`
+            },
+          },
+        },
+      },
+      onClick: (_event, elements) => {
+        if (!onSelectItem || elements.length === 0) return
+        const idx = elements[0].index
+        const target = items[idx]
+        if (target) onSelectItem(target.id)
+      },
+    }),
+    [items, onSelectItem],
+  )
+
+  const barOptions = useMemo<ChartOptions<'bar'>>(
+    () => ({
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d1311',
+          borderColor: 'rgba(255,255,255,0.12)',
+          borderWidth: 1,
+          callbacks: {
+            label: (ctx) => {
+              const item = items[ctx.dataIndex]
+              if (!item) return ''
+              return ` ${formatCurrencyCents(item.amountCents)} (${formatItalianPercent(item.percentage)})`
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          ticks: {
+            color: '#94a3b8',
+            font: { size: 10 },
+            callback: (val) => `${val} €`,
+          },
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            color: '#e2e8f0',
+            font: { size: 11 },
+          },
+        },
+      },
+      onClick: (_event, elements) => {
+        if (!onSelectItem || elements.length === 0) return
+        const idx = elements[0].index
+        const target = items[idx]
+        if (target) onSelectItem(target.id)
+      },
+    }),
+    [items, onSelectItem],
+  )
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-white">{title}</h2>
+        <div className="inline-flex rounded-xl bg-[#0d1311] p-0.5">
+          <button
+            type="button"
+            onClick={() => onToggleChartType('doughnut')}
+            aria-label="Grafico a ciambella"
+            title="Grafico a ciambella"
+            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+              chartType === 'doughnut'
+                ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <PieChart className="h-3.5 w-3.5" />
+            <span>Ciambella</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleChartType('horizontalBar')}
+            aria-label="Grafico a barre"
+            title="Grafico a barre"
+            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+              chartType === 'horizontalBar'
+                ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <BarChart2 className="h-3.5 w-3.5" />
+            <span>Barre</span>
+          </button>
+        </div>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="py-10 text-center text-xs text-slate-400">
+          Nessuna spesa registrata in questo periodo.
+        </div>
+      ) : chartType === 'doughnut' ? (
+        <div className="relative mx-auto h-52 w-52">
+          <Doughnut data={chartData} options={doughnutOptions} />
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="max-w-[110px] truncate text-[11px] font-medium text-slate-400">
+              {centerLabel}
+            </span>
+            <span className="mt-0.5 text-base font-bold text-white tabular-nums">
+              {formatCurrencyCents(totalCents)}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div
+          style={{ height: Math.max(150, items.length * 36 + 32) }}
+          className="w-full"
+        >
+          <Bar data={chartData} options={barOptions} />
+        </div>
+      )}
+    </div>
+  )
+}
