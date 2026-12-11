@@ -95,4 +95,54 @@ describe('statementParser', () => {
     expect(preview[0]).toMatchObject({ type: 'expense', amountCents: 4250 })
     expect(preview[1]).toMatchObject({ type: 'income', amountCents: 1999 })
   })
+
+  it('rileva CSV senza riga di intestazione, esclude Saldo e pulisce esercente', () => {
+    const csvNoHeader = [
+      '10/12/2026;Pag MAESTRO Carta 1234 esercente GOOGLE*GOOGLE ONE;-2,99;1.200,00',
+      '11/12/2026;Bonifico Stipendio;+1.500,00;2.700,00',
+    ].join('\n')
+
+    const raw = parseCsvBuffer(new TextEncoder().encode(csvNoHeader).buffer)
+    expect(raw.suggestedSkipRows).toBe(-1)
+
+    const guessed = guessColumnMapping([], raw.rows)
+    expect(guessed.dateCol).toBe(0)
+    expect(guessed.descCol).toBe(1)
+
+    const preview = buildPreviewRows(
+      raw.rows,
+      { ...guessed, skipRows: raw.suggestedSkipRows },
+      buildPresetRules(),
+      new Map(),
+    )
+    expect(preview).toHaveLength(2)
+    expect(preview[0]).toMatchObject({
+      date: '2026-12-10',
+      customName: 'GOOGLE*GOOGLE ONE',
+      amountCents: 299,
+      type: 'expense',
+    })
+    expect(preview[0].originalDescription).toContain('Pag MAESTRO Carta 1234')
+    expect(preview[1]).toMatchObject({
+      date: '2026-12-11',
+      amountCents: 150000,
+      type: 'income',
+    })
+  })
+
+  it('ignora la colonna Saldo quando sceglie la colonna importo dai titoli', () => {
+    const csvWithBalance = [
+      'Data Contabile;Operazione;Importo;Saldo Finale',
+      '10/12/2026;Spesa Lidl;-35,20;964,80',
+      '11/12/2026;Ristorante Da Mario;-24,00;940,80',
+    ].join('\n')
+
+    const raw = parseCsvBuffer(new TextEncoder().encode(csvWithBalance).buffer)
+    const guessed = guessColumnMapping(
+      raw.rows[raw.suggestedSkipRows],
+      raw.rows.slice(raw.suggestedSkipRows + 1),
+    )
+    expect(guessed.amountMode).toBe('single')
+    expect(guessed.amountCol).toBe(2)
+  })
 })

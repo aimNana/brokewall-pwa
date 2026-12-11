@@ -9,7 +9,7 @@ import {
   verifyKeyAgainstBlob,
 } from '../utils/crypto'
 import type { SpeseDatabase } from './database'
-import { ensureDatabaseSeeded } from './seed'
+import { computePresetSyncPatch, ensureDatabaseSeeded } from './seed'
 import type {
   AppSettings,
   Category,
@@ -299,17 +299,50 @@ export class VaultSession {
       key,
     )
 
-    this.activeKey = key
-    this.currentSaltBase64 = vault.saltBase64
-    this.verifyIvBase64 = vault.verifyIvBase64
-    this.verifyCiphertextBase64 = vault.verifyCiphertextBase64
-    this.data = {
+    const nextData: VaultData = {
       categories: decrypted.categories ?? [],
       transactions: decrypted.transactions ?? [],
       rules: decrypted.rules ?? [],
       importMappings: decrypted.importMappings ?? [],
       importBatches: decrypted.importBatches ?? [],
     }
+
+    const currentSettings =
+      (await this.database.settings.get('app')) ?? this.settings
+    const patch = computePresetSyncPatch(
+      nextData.categories,
+      nextData.rules,
+      currentSettings,
+    )
+
+    if (patch.addedCategories.length > 0 || patch.addedRules.length > 0) {
+      nextData.categories = [...nextData.categories, ...patch.addedCategories]
+      nextData.rules = [...nextData.rules, ...patch.addedRules]
+      await this.enqueueEncryptedPersist(
+        nextData,
+        key,
+        vault.saltBase64,
+        vault.verifyIvBase64,
+        vault.verifyCiphertextBase64,
+      )
+    }
+
+    if (patch.needsSettingsUpdate) {
+      const updatedSettings: AppSettings = {
+        ...DEFAULT_SETTINGS,
+        ...currentSettings,
+        appliedPresetCategoryIds: patch.nextAppliedCategoryIds,
+        appliedPresetRuleKeys: patch.nextAppliedRuleKeys,
+      }
+      await this.database.settings.put(updatedSettings)
+      this.settings = updatedSettings
+    }
+
+    this.activeKey = key
+    this.currentSaltBase64 = vault.saltBase64
+    this.verifyIvBase64 = vault.verifyIvBase64
+    this.verifyCiphertextBase64 = vault.verifyCiphertextBase64
+    this.data = nextData
     this.status = 'unlocked'
     this.emit()
   }

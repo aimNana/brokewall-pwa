@@ -7,8 +7,11 @@ import {
   EyeOff,
   FileSpreadsheet,
   FileText,
+  FolderPlus,
   History,
+  Plus,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Square,
   Tag,
@@ -17,6 +20,10 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useVaultState } from '../db/appVault'
+import {
+  createMacroCategory,
+  createSubcategory,
+} from '../db/categoryService'
 import { db } from '../db/database'
 import {
   buildHeaderSignature,
@@ -28,13 +35,19 @@ import {
   saveImportMapping,
   undoImportBatch,
 } from '../db/importService'
+import { createRule } from '../db/ruleService'
+import { CATEGORY_COLOR_PALETTE } from '../db/seed'
 import type { Category, FlowKind, ImportMapping } from '../db/types'
 import { useCategories } from '../hooks/useCategories'
 import { useRules } from '../hooks/useRules'
 import { parseExcelBuffer, parsePdfBuffer } from '../utils/excelAndPdfImport'
 import { formatCurrencyCents, formatShortItalianDate } from '../utils/format'
 import { findMatchingSplitExpenseForIncome } from '../utils/reimbursementDetector'
-import { normalizeTextForRule } from '../utils/rulesEngine'
+import {
+  doesRuleMatch,
+  normalizeTextForRule,
+  suggestRulePatternFromDescription,
+} from '../utils/rulesEngine'
 import {
   SAMPLE_BANK_SPLIT_CSV,
   SAMPLE_PREPAID_CSV,
@@ -99,6 +112,7 @@ export function ImportStatementView({
   const [matchedProfileName, setMatchedProfileName] = useState<string | null>(
     null,
   )
+  const [mappingNotice, setMappingNotice] = useState<string | null>(null)
 
   // Anteprima
   const [previewRows, setPreviewRows] = useState<ParsedPreviewRow[]>([])
@@ -109,6 +123,17 @@ export function ImportStatementView({
   const [pickerTargetIds, setPickerTargetIds] = useState<string[] | null>(null)
   const [pickerCatId, setPickerCatId] = useState<string | null>(null)
   const [pickerSubId, setPickerSubId] = useState<string | null>(null)
+  const [creatingCatMode, setCreatingCatMode] = useState<'none' | 'macro' | 'sub'>(
+    'none',
+  )
+  const [newCatName, setNewCatName] = useState('')
+  const [newCatColor, setNewCatColor] = useState<string>(
+    CATEGORY_COLOR_PALETTE[0],
+  )
+  const [newCatParentId, setNewCatParentId] = useState('')
+  const [pickerError, setPickerError] = useState<string | null>(null)
+  const [saveRuleOnApply, setSaveRuleOnApply] = useState(false)
+  const [pickerRulePattern, setPickerRulePattern] = useState('')
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -119,53 +144,118 @@ export function ImportStatementView({
 
   const headerRow = useMemo(() => {
     if (!rawData) return []
+    if (skipRows < 0) {
+      const firstLen = rawData.rows[0]?.length ?? 0
+      return Array.from({ length: firstLen }, (_, i) => `Colonna ${i + 1}`)
+    }
     return rawData.rows[skipRows] ?? []
   }, [rawData, skipRows])
 
-  const firstDataRow = useMemo(() => {
+  const liveMappingRows = useMemo(() => {
     if (!rawData) return []
-    return rawData.rows[skipRows + 1] ?? []
-  }, [rawData, skipRows])
+    return buildPreviewRows(
+      rawData.rows,
+      {
+        skipRows,
+        dateCol,
+        descCol,
+        amountMode,
+        amountCol: amountMode === 'single' ? amountCol : null,
+        incomeCol: amountMode === 'split' ? incomeCol : null,
+        expenseCol: amountMode === 'split' ? expenseCol : null,
+        dateFormat,
+      },
+      rules,
+      new Map(),
+    )
+  }, [
+    rawData,
+    skipRows,
+    dateCol,
+    descCol,
+    amountMode,
+    amountCol,
+    incomeCol,
+    expenseCol,
+    dateFormat,
+    rules,
+  ])
+
+  const computeSuggestedMappingForRow = (
+    data: RawTableData,
+    headerIdx: number,
+    savedMapping: ImportMapping | null,
+  ) => {
+    const headers = headerIdx >= 0 ? (data.rows[headerIdx] ?? []) : []
+    const samples = data.rows.slice(Math.max(0, headerIdx + 1), Math.max(0, headerIdx + 1) + 12)
+    const guessed = guessColumnMapping(headers, samples)
+    const maxCols = Math.max(
+      headers.length,
+      samples[0]?.length ?? 0,
+      1,
+    )
+
+    if (
+      savedMapping &&
+      savedMapping.dateCol < maxCols &&
+      savedMapping.descCol < maxCols
+    ) {
+      return {
+        dateCol: savedMapping.dateCol,
+        descCol: savedMapping.descCol,
+        amountMode: savedMapping.amountMode,
+        amountCol: savedMapping.amountCol ?? guessed.amountCol ?? 0,
+        incomeCol: savedMapping.incomeCol ?? guessed.incomeCol ?? 0,
+        expenseCol: savedMapping.expenseCol ?? guessed.expenseCol ?? 0,
+        dateFormat: savedMapping.dateFormat,
+        profileId: savedMapping.id,
+        profileName: savedMapping.name,
+        matchedName: savedMapping.name as string | null,
+      }
+    }
+
+    return {
+      dateCol: guessed.dateCol,
+      descCol: guessed.descCol,
+      amountMode: guessed.amountMode,
+      amountCol: guessed.amountCol ?? 0,
+      incomeCol: guessed.incomeCol ?? 0,
+      expenseCol: guessed.expenseCol ?? 0,
+      dateFormat: guessed.dateFormat,
+      profileId: 'new',
+      profileName: null as string | null,
+      matchedName: null as string | null,
+    }
+  }
 
   const applySuggestedMappingForRow = (
     data: RawTableData,
     headerIdx: number,
     savedMapping: ImportMapping | null,
   ) => {
-    const headers = data.rows[headerIdx] ?? []
-    const samples = data.rows.slice(headerIdx + 1, headerIdx + 6)
-    const guessed = guessColumnMapping(headers, samples)
-
-    // Applica mappatura memorizzata solo se compatibile con il numero di colonne
-    if (
-      savedMapping &&
-      savedMapping.dateCol < headers.length &&
-      savedMapping.descCol < headers.length
-    ) {
-      setDateCol(savedMapping.dateCol)
-      setDescCol(savedMapping.descCol)
-      setAmountMode(savedMapping.amountMode)
-      setAmountCol(savedMapping.amountCol ?? guessed.amountCol ?? 0)
-      setIncomeCol(savedMapping.incomeCol ?? guessed.incomeCol ?? 0)
-      setExpenseCol(savedMapping.expenseCol ?? guessed.expenseCol ?? 0)
-      setDateFormat(savedMapping.dateFormat)
-      setSelectedProfileId(savedMapping.id)
-      setProfileName(savedMapping.name)
-      setMatchedProfileName(savedMapping.name)
-    } else {
-      setDateCol(guessed.dateCol)
-      setDescCol(guessed.descCol)
-      setAmountMode(guessed.amountMode)
-      setAmountCol(guessed.amountCol ?? 0)
-      setIncomeCol(guessed.incomeCol ?? 0)
-      setExpenseCol(guessed.expenseCol ?? 0)
-      setDateFormat(guessed.dateFormat)
-      setMatchedProfileName(null)
+    const resolved = computeSuggestedMappingForRow(
+      data,
+      headerIdx,
+      savedMapping,
+    )
+    setDateCol(resolved.dateCol)
+    setDescCol(resolved.descCol)
+    setAmountMode(resolved.amountMode)
+    setAmountCol(resolved.amountCol)
+    setIncomeCol(resolved.incomeCol)
+    setExpenseCol(resolved.expenseCol)
+    setDateFormat(resolved.dateFormat)
+    setMatchedProfileName(resolved.matchedName)
+    if (resolved.profileId !== 'new' && resolved.profileName) {
+      setSelectedProfileId(resolved.profileId)
+      setProfileName(resolved.profileName)
     }
+    return resolved
   }
 
   const processArrayBuffer = async (name: string, buffer: ArrayBuffer) => {
     setError(null)
+    setMappingNotice(null)
     setLoading(true)
     try {
       const lower = name.toLowerCase()
@@ -182,27 +272,86 @@ export function ImportStatementView({
         throw new Error('Il file non contiene abbastanza righe da importare.')
       }
 
-      const savedList = await getSavedImportMappings(db)
+      const isPdf = parsed.sourceKind === 'pdf'
+      const savedList = isPdf ? [] : await getSavedImportMappings(db)
       setSavedMappings(savedList)
 
-      const matched = findMatchingMappingForRows(parsed.rows, savedList)
-      const effectiveSkip = matched
-        ? Math.min(matched.skipRows, parsed.rows.length - 2)
-        : parsed.suggestedSkipRows
+      const matched = isPdf
+        ? null
+        : findMatchingMappingForRows(parsed.rows, savedList)
+      const effectiveSkip = isPdf
+        ? 0
+        : matched
+          ? Math.min(matched.skipRows, parsed.rows.length - 2)
+          : parsed.suggestedSkipRows
 
       setFileName(name)
       setRawData(parsed)
       setSkipRows(effectiveSkip)
-      if (matched) {
-        applySuggestedMappingForRow(parsed, effectiveSkip, matched)
-      } else {
-        setSelectedProfileId('new')
-        setProfileName(
-          savedList.length === 0 ? 'Conto principale' : 'Carta prepagata',
-        )
-        applySuggestedMappingForRow(parsed, effectiveSkip, null)
+
+      let resolved = computeSuggestedMappingForRow(parsed, effectiveSkip, matched)
+      if (isPdf) {
+        resolved = {
+          dateCol: 0,
+          descCol: 1,
+          amountMode: 'single',
+          amountCol: 2,
+          incomeCol: 0,
+          expenseCol: 0,
+          dateFormat: 'DD/MM/YYYY',
+          profileId: 'new',
+          profileName: 'Estratto conto PDF',
+          matchedName: null,
+        }
       }
-      setStep('mapping')
+
+      setDateCol(resolved.dateCol)
+      setDescCol(resolved.descCol)
+      setAmountMode(resolved.amountMode)
+      setAmountCol(resolved.amountCol)
+      setIncomeCol(resolved.incomeCol)
+      setExpenseCol(resolved.expenseCol)
+      setDateFormat(resolved.dateFormat)
+      setMatchedProfileName(resolved.matchedName)
+      setSelectedProfileId(resolved.profileId)
+      setProfileName(
+        resolved.profileName ??
+          (isPdf
+            ? 'Estratto conto PDF'
+            : savedList.length === 0
+              ? 'Conto principale'
+              : 'Carta prepagata'),
+      )
+
+      // Calcola subito l'anteprima: se funziona, salta la configurazione manuale!
+      const existingCounts = await getExistingDedupCounts(db)
+      const autoPreview = buildPreviewRows(
+        parsed.rows,
+        {
+          skipRows: effectiveSkip,
+          dateCol: resolved.dateCol,
+          descCol: resolved.descCol,
+          amountMode: resolved.amountMode,
+          amountCol: resolved.amountMode === 'single' ? resolved.amountCol : null,
+          incomeCol: resolved.amountMode === 'split' ? resolved.incomeCol : null,
+          expenseCol: resolved.amountMode === 'split' ? resolved.expenseCol : null,
+          dateFormat: resolved.dateFormat,
+        },
+        rules,
+        existingCounts,
+      )
+
+      if (autoPreview.length > 0 || isPdf) {
+        setPreviewRows(autoPreview)
+        setSelectedIds([])
+        setShowDuplicates(false)
+        setStep('preview')
+      } else {
+        setMappingNotice(
+          'Non ho riconosciuto automaticamente tutte le colonne: imposta Data, Descrizione e Importo nella tabella qui sotto.',
+        )
+        setStep('mapping')
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Impossibile leggere il file.',
@@ -250,7 +399,7 @@ export function ImportStatementView({
       } = {
         id: selectedProfileId === 'new' ? undefined : selectedProfileId,
         name: profileName.trim() || 'Conto principale',
-        headerSignature: buildHeaderSignature(headerRow),
+        headerSignature: skipRows >= 0 ? buildHeaderSignature(headerRow) : '',
         delimiter: rawData.delimiter,
         encoding: rawData.encoding,
         skipRows,
@@ -276,11 +425,12 @@ export function ImportStatementView({
 
       if (rows.length === 0) {
         setError(
-          'Nessuna riga valida trovata con queste colonne. Controlla Data, Descrizione, Importo e la riga di intestazione.',
+          'Nessuna riga valida trovata con queste colonne. Tocca le intestazioni nella tabella per assegnare Data, Descrizione e Importo.',
         )
         return
       }
 
+      setMappingNotice(null)
       setPreviewRows(rows)
       setSelectedIds([])
       setShowDuplicates(false)
@@ -354,6 +504,18 @@ export function ImportStatementView({
     setPickerTargetIds(ids)
     setPickerCatId(first?.categoryId ?? null)
     setPickerSubId(first?.subcategoryId ?? null)
+    setCreatingCatMode('none')
+    setNewCatName('')
+    setNewCatParentId(first?.categoryId ?? '')
+    setPickerError(null)
+    setSaveRuleOnApply(false)
+    setPickerRulePattern(
+      first
+        ? suggestRulePatternFromDescription(
+            first.customName || first.originalDescription,
+          )
+        : '',
+    )
   }
 
   const pickerFlowKind: FlowKind = useMemo(() => {
@@ -376,10 +538,136 @@ export function ImportStatementView({
     [macros, pickerFlowKind],
   )
 
+  const matchingPreviewForRuleCount = useMemo(() => {
+    if (!pickerTargetIds || !saveRuleOnApply) return 0
+    const clean = pickerRulePattern.trim()
+    if (!clean) return 0
+    const targetSet = new Set(pickerTargetIds)
+    return previewRows.filter(
+      (r) =>
+        !r.isDuplicate &&
+        r.status !== 'ignored' &&
+        !targetSet.has(r.tempId) &&
+        r.type === pickerFlowKind &&
+        doesRuleMatch(`${r.customName} ${r.originalDescription}`, clean),
+    ).length
+  }, [
+    pickerTargetIds,
+    saveRuleOnApply,
+    pickerRulePattern,
+    previewRows,
+    pickerFlowKind,
+  ])
+
+  const handleCreateCategoryInPicker = async () => {
+    const trimmed = newCatName.trim()
+    if (!trimmed) {
+      setPickerError('Scrivi il nome della nuova categoria')
+      return
+    }
+    setPickerError(null)
+    try {
+      if (creatingCatMode === 'macro') {
+        const created = await createMacroCategory(db, {
+          name: trimmed,
+          kind: pickerFlowKind,
+          color: newCatColor,
+        })
+        setPickerCatId(created.id)
+        setPickerSubId(null)
+      } else if (creatingCatMode === 'sub') {
+        const targetParent =
+          newCatParentId || pickerCatId || pickerMacros[0]?.id
+        if (!targetParent) return
+        const created = await createSubcategory(db, {
+          name: trimmed,
+          parentId: targetParent,
+        })
+        setPickerCatId(targetParent)
+        setPickerSubId(created.id)
+      }
+      setNewCatName('')
+      setCreatingCatMode('none')
+    } catch (err) {
+      setPickerError(
+        err instanceof Error ? err.message : 'Errore creazione categoria',
+      )
+    }
+  }
+
+  const handleApplyPicker = async () => {
+    if (!pickerTargetIds) return
+    setPickerError(null)
+
+    const targetIds = new Set(pickerTargetIds)
+    const cleanPattern = pickerRulePattern.trim()
+
+    if (pickerCatId && saveRuleOnApply) {
+      if (!cleanPattern) {
+        setPickerError('Scrivi una parola chiave per la regola')
+        return
+      }
+      await createRule(db, {
+        pattern: cleanPattern,
+        kind: pickerFlowKind,
+        categoryId: pickerCatId,
+        subcategoryId: pickerSubId,
+        applyToPastUncategorized: true,
+      })
+    }
+
+    setPreviewRows((prev) =>
+      prev.map((r) => {
+        const isExplicitTarget = targetIds.has(r.tempId)
+        const matchesNewRule =
+          Boolean(pickerCatId) &&
+          saveRuleOnApply &&
+          Boolean(cleanPattern) &&
+          !r.isDuplicate &&
+          r.status !== 'ignored' &&
+          r.type === pickerFlowKind &&
+          doesRuleMatch(`${r.customName} ${r.originalDescription}`, cleanPattern)
+
+        if (!isExplicitTarget && !matchesNewRule) return r
+
+        return {
+          ...r,
+          categoryId: pickerCatId,
+          subcategoryId: pickerCatId ? pickerSubId : null,
+          status: pickerCatId ? 'categorized' : 'uncategorized',
+          matchedRulePattern:
+            matchesNewRule && cleanPattern
+              ? cleanPattern
+              : r.matchedRulePattern,
+        }
+      }),
+    )
+
+    setPickerTargetIds(null)
+    setSelectedIds([])
+  }
+
   const handleConfirmImport = async () => {
     setLoading(true)
     setError(null)
     try {
+      if (rawData && rawData.sourceKind !== 'pdf') {
+        await saveImportMapping(db, {
+          id: selectedProfileId === 'new' ? undefined : selectedProfileId,
+          name: profileName.trim() || 'Conto principale',
+          headerSignature: skipRows >= 0 ? buildHeaderSignature(headerRow) : '',
+          delimiter: rawData.delimiter,
+          encoding: rawData.encoding,
+          skipRows,
+          dateCol,
+          descCol,
+          amountMode,
+          amountCol: amountMode === 'single' ? amountCol : null,
+          incomeCol: amountMode === 'split' ? incomeCol : null,
+          expenseCol: amountMode === 'split' ? expenseCol : null,
+          dateFormat,
+        })
+      }
       const res = await commitImportedRows(db, previewRows, {
         fileName,
         profileName,
@@ -580,152 +868,228 @@ export function ImportStatementView({
         </div>
       )}
 
-      {/* STEP 2: MAPPATURA COLONNE */}
+      {/* STEP 2: MAPPATURA VISUALE COLONNE (solo CSV/Excel se richiesta o necessaria) */}
       {step === 'mapping' && rawData && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => setStep('upload')}
+              onClick={() => {
+                setError(null)
+                setStep(previewRows.length > 0 ? 'preview' : 'upload')
+              }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#52c4a8]"
             >
               <ArrowLeft className="h-4 w-4" />
-              Cambia file
+              {previewRows.length > 0 ? 'Torna ai movimenti' : 'Cambia file'}
             </button>
             <span className="max-w-[200px] truncate text-xs text-slate-400">
               {fileName}
             </span>
           </div>
 
-          {matchedProfileName && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
-              <span>
-                Profilo riconosciuto automaticamente:{' '}
-                <strong>{matchedProfileName}</strong>
-              </span>
+          {mappingNotice && (
+            <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-2.5 text-xs text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <span>{mappingNotice}</span>
             </div>
           )}
 
-          {/* Profilo mappatura (Conto / Prepagata) */}
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-white">
-                Profilo colonne (es. Conto o Carta)
-              </label>
-              {savedMappings.length > 0 && (
-                <select
-                  value={selectedProfileId}
+          {/* Tabella visuale diretta del file: tocca il ruolo sopra ogni colonna */}
+          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-bold text-white">
+                  Assegna le colonne guardando i tuoi dati
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Scegli cosa rappresenta ogni colonna qui sotto
+                </div>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0d1311] px-2.5 py-1.5 text-[11px] text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={skipRows >= 0}
                   onChange={(e) => {
-                    const val = e.target.value
-                    setSelectedProfileId(val)
-                    if (val === 'new') {
-                      setProfileName('')
-                      applySuggestedMappingForRow(rawData, skipRows, null)
+                    if (e.target.checked) {
+                      const nextIdx = Math.max(0, rawData.suggestedSkipRows)
+                      setSkipRows(nextIdx)
+                      applySuggestedMappingForRow(rawData, nextIdx, null)
                     } else {
-                      const found = savedMappings.find((m) => m.id === val)
-                      if (found) {
-                        const targetSkip = Math.min(
-                          found.skipRows,
-                          rawData.rows.length - 2,
-                        )
-                        setSkipRows(targetSkip)
-                        applySuggestedMappingForRow(rawData, targetSkip, found)
-                      }
+                      setSkipRows(-1)
+                      applySuggestedMappingForRow(rawData, -1, null)
                     }
                   }}
-                  className="rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-xs text-white"
-                >
-                  {savedMappings.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                  <option value="new">+ Nuovo profilo</option>
-                </select>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={profileName}
-                onChange={(e) => setProfileName(e.target.value)}
-                placeholder="Es. Conto Banca o Carta Prepagata"
-                className="flex-1 rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
-              />
-              {selectedProfileId !== 'new' && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await deleteImportMapping(db, selectedProfileId)
-                    const nextList = await getSavedImportMappings(db)
-                    setSavedMappings(nextList)
-                    setSelectedProfileId('new')
-                    setMatchedProfileName(null)
-                  }}
-                  title="Elimina questo profilo"
-                  className="rounded-xl bg-rose-500/15 p-2 text-rose-300 hover:bg-rose-500/25"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Riga di intestazione */}
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-white">
-                Riga con i titoli delle colonne
+                  className="accent-[#45b398]"
+                />
+                Ha riga titoli
               </label>
-              <select
-                value={skipRows}
-                onChange={(e) => {
-                  const idx = Number(e.target.value)
-                  setSkipRows(idx)
-                  applySuggestedMappingForRow(rawData, idx, null)
-                }}
-                className="rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-xs text-white"
-              >
-                {rawData.rows.slice(0, 15).map((r, idx) => (
-                  <option key={idx} value={idx}>
-                    Riga {idx + 1}: {r.slice(0, 3).join(' | ').slice(0, 36)}
-                  </option>
-                ))}
-              </select>
             </div>
-            <div className="text-[11px] text-slate-400">
-              Codifica: <code>{rawData.encoding}</code> · Colonne trovate:{' '}
-              <strong>{headerRow.length}</strong>
-            </div>
-          </div>
 
-          {/* Selettori colonne */}
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4 space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
-                  Colonna Data
-                </label>
+            {skipRows >= 0 && rawData.rows.length > 2 && (
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-2 text-[11px]">
+                <span className="text-slate-400">Riga titoli:</span>
                 <select
-                  value={dateCol}
-                  onChange={(e) => setDateCol(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white"
+                  value={skipRows}
+                  onChange={(e) => {
+                    const idx = Number(e.target.value)
+                    setSkipRows(idx)
+                    applySuggestedMappingForRow(rawData, idx, null)
+                  }}
+                  className="max-w-[210px] rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-xs text-white"
                 >
-                  {headerRow.map((h, i) => (
-                    <option key={i} value={i}>
-                      {h || `Colonna ${i + 1}`} (es.{' '}
-                      {(firstDataRow[i] ?? '').slice(0, 18)})
+                  {rawData.rows.slice(0, 15).map((r, idx) => (
+                    <option key={idx} value={idx}>
+                      Riga {idx + 1}: {r.slice(0, 3).join(' | ').slice(0, 32)}
                     </option>
                   ))}
                 </select>
               </div>
+            )}
 
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
-                  Formato Data
-                </label>
+            {/* Mini-tabella scorrevole orizzontalmente */}
+            {(() => {
+              const colCount = Math.max(
+                headerRow.length,
+                rawData.rows[Math.max(0, skipRows + 1)]?.length ?? 0,
+              )
+              const sampleStart = skipRows >= 0 ? skipRows + 1 : 0
+              const visibleRows = rawData.rows.slice(sampleStart, sampleStart + 5)
+
+              const getRoleForCol = (col: number): string => {
+                if (col === dateCol) return 'date'
+                if (col === descCol) return 'desc'
+                if (amountMode === 'single' && col === amountCol) return 'amount'
+                if (amountMode === 'split' && col === expenseCol) return 'expense'
+                if (amountMode === 'split' && col === incomeCol) return 'income'
+                return 'ignore'
+              }
+
+              const setRoleForCol = (col: number, role: string) => {
+                if (role === 'date') setDateCol(col)
+                else if (role === 'desc') setDescCol(col)
+                else if (role === 'amount') {
+                  setAmountMode('single')
+                  setAmountCol(col)
+                } else if (role === 'expense') {
+                  setAmountMode('split')
+                  setExpenseCol(col)
+                  if (incomeCol === col) {
+                    setIncomeCol((col + 1) % Math.max(1, colCount))
+                  }
+                } else if (role === 'income') {
+                  setAmountMode('split')
+                  setIncomeCol(col)
+                  if (expenseCol === col) {
+                    setExpenseCol((col + 1) % Math.max(1, colCount))
+                  }
+                }
+              }
+
+              return (
+                <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0d1311]">
+                  <table className="w-full border-collapse text-left text-[11px]">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#121a17]">
+                        {Array.from({ length: colCount }, (_, col) => {
+                          const role = getRoleForCol(col)
+                          const badgeClass =
+                            role === 'date'
+                              ? 'border-sky-400/50 bg-sky-500/20 text-sky-200'
+                              : role === 'desc'
+                                ? 'border-[#45b398]/60 bg-[#45b398]/20 text-[#7de4ca]'
+                                : role === 'amount'
+                                  ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
+                                  : role === 'expense'
+                                    ? 'border-rose-400/50 bg-rose-500/20 text-rose-200'
+                                    : role === 'income'
+                                      ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                                      : 'border-white/10 bg-white/5 text-slate-400'
+                          return (
+                            <th
+                              key={col}
+                              className="min-w-[120px] border-r border-white/5 p-2 align-top last:border-r-0"
+                            >
+                              <select
+                                value={role}
+                                onChange={(e) => setRoleForCol(col, e.target.value)}
+                                className={`w-full rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${badgeClass}`}
+                              >
+                                <option value="ignore">— Ignora</option>
+                                <option value="date">Data</option>
+                                <option value="desc">Descrizione</option>
+                                <option value="amount">Importo (+/-)</option>
+                                <option value="expense">Uscite (Dare)</option>
+                                <option value="income">Entrate (Avere)</option>
+                              </select>
+                              {skipRows >= 0 && (
+                                <div className="mt-1 truncate font-medium text-slate-400">
+                                  {headerRow[col] || `Col. ${col + 1}`}
+                                </div>
+                              )}
+                            </th>
+                          )
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {visibleRows.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          {Array.from({ length: colCount }, (_, col) => (
+                            <td
+                              key={col}
+                              className={`max-w-[160px] truncate border-r border-white/5 px-2 py-1.5 last:border-r-0 ${
+                                getRoleForCol(col) === 'ignore'
+                                  ? 'text-slate-500'
+                                  : 'text-slate-200'
+                              }`}
+                              title={row[col] ?? ''}
+                            >
+                              {row[col] || '—'}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            })()}
+
+            {/* Feedback immediato su cosa viene letto */}
+            <div
+              className={`rounded-xl px-3 py-2 text-xs ${
+                liveMappingRows.length > 0
+                  ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                  : 'border border-rose-500/30 bg-rose-500/10 text-rose-200'
+              }`}
+            >
+              {liveMappingRows.length > 0 ? (
+                <div>
+                  <strong>{liveMappingRows.length} movimenti riconosciuti</strong>
+                  {liveMappingRows[0] && (
+                    <div className="mt-0.5 truncate text-[11px] text-emerald-100/80">
+                      Esempio: {formatShortItalianDate(liveMappingRows[0].date)} ·{' '}
+                      {liveMappingRows[0].customName} ·{' '}
+                      {formatCurrencyCents(liveMappingRows[0].amountCents, {
+                        signedExpense: liveMappingRows[0].type === 'expense',
+                        showPlus: liveMappingRows[0].type === 'income',
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <span>
+                  Nessun movimento valido con queste colonne: controlla Data e
+                  Importo/Uscite-Entrate nella tabella.
+                </span>
+              )}
+            </div>
+
+            {/* Opzioni compatte: formato data e nome profilo */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-2">
+                <span className="text-[11px] text-slate-400">Formato data</span>
                 <select
                   value={dateFormat}
                   onChange={(e) =>
@@ -733,124 +1097,78 @@ export function ImportStatementView({
                       e.target.value as 'DD/MM/YYYY' | 'YYYY-MM-DD',
                     )
                   }
-                  className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white"
+                  className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-xs text-white"
                 >
-                  <option value="DD/MM/YYYY">Italiano (gg/mm/aaaa)</option>
-                  <option value="YYYY-MM-DD">ISO (aaaa-mm-gg)</option>
+                  <option value="DD/MM/YYYY">gg/mm/aaaa</option>
+                  <option value="YYYY-MM-DD">aaaa-mm-gg</option>
                 </select>
               </div>
-            </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
-                Colonna Descrizione
-              </label>
-              <select
-                value={descCol}
-                onChange={(e) => setDescCol(Number(e.target.value))}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white"
-              >
-                {headerRow.map((h, i) => (
-                  <option key={i} value={i}>
-                    {h || `Colonna ${i + 1}`} (es.{' '}
-                    {(firstDataRow[i] ?? '').slice(0, 26)})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Come sono espressi gli importi?
-              </label>
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0d1311] p-1">
-                <button
-                  type="button"
-                  onClick={() => setAmountMode('single')}
-                  className={`rounded-lg py-2 text-xs font-semibold ${
-                    amountMode === 'single'
-                      ? 'bg-[#45b398]/25 text-[#7de4ca]'
-                      : 'text-slate-400'
-                  }`}
-                >
-                  Colonna unica (+/-)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAmountMode('split')}
-                  className={`rounded-lg py-2 text-xs font-semibold ${
-                    amountMode === 'split'
-                      ? 'bg-[#45b398]/25 text-[#7de4ca]'
-                      : 'text-slate-400'
-                  }`}
-                >
-                  Entrate / Uscite separate
-                </button>
-              </div>
-            </div>
-
-            {amountMode === 'single' ? (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
-                  Colonna Importo
-                </label>
-                <select
-                  value={amountCol}
-                  onChange={(e) => setAmountCol(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white"
-                >
-                  {headerRow.map((h, i) => (
-                    <option key={i} value={i}>
-                      {h || `Colonna ${i + 1}`} (es.{' '}
-                      {(firstDataRow[i] ?? '').slice(0, 18)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
-                    Uscite (Dare)
-                  </label>
+              <div className="flex items-center gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-1.5">
+                <input
+                  type="text"
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  placeholder="Nome conto (es. Banca)"
+                  className="min-w-0 flex-1 bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                />
+                {savedMappings.length > 0 && (
                   <select
-                    value={expenseCol}
-                    onChange={(e) => setExpenseCol(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white"
+                    value={selectedProfileId}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setSelectedProfileId(val)
+                      if (val === 'new') {
+                        setProfileName('')
+                        applySuggestedMappingForRow(rawData, skipRows, null)
+                      } else {
+                        const found = savedMappings.find((m) => m.id === val)
+                        if (found) {
+                          const targetSkip = Math.min(
+                            found.skipRows,
+                            rawData.rows.length - 2,
+                          )
+                          setSkipRows(targetSkip)
+                          applySuggestedMappingForRow(rawData, targetSkip, found)
+                        }
+                      }
+                    }}
+                    className="max-w-[115px] rounded-lg border border-white/10 bg-[#151e1b] px-1.5 py-1 text-[11px] text-white"
                   >
-                    {headerRow.map((h, i) => (
-                      <option key={i} value={i}>
-                        {h || `Col. ${i + 1}`}
+                    {savedMappings.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
                       </option>
                     ))}
+                    <option value="new">+ Nuovo</option>
                   </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-300">
-                    Entrate (Avere)
-                  </label>
-                  <select
-                    value={incomeCol}
-                    onChange={(e) => setIncomeCol(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white"
+                )}
+                {selectedProfileId !== 'new' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await deleteImportMapping(db, selectedProfileId)
+                      const nextList = await getSavedImportMappings(db)
+                      setSavedMappings(nextList)
+                      setSelectedProfileId('new')
+                      setMatchedProfileName(null)
+                    }}
+                    title="Elimina questo profilo"
+                    className="rounded-lg p-1 text-rose-300 hover:bg-rose-500/20"
                   >
-                    {headerRow.map((h, i) => (
-                      <option key={i} value={i}>
-                        {h || `Col. ${i + 1}`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
-            )}
+            </div>
 
             <button
               type="button"
-              disabled={loading}
+              disabled={loading || liveMappingRows.length === 0}
               onClick={() => void handleBuildPreview()}
-              className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] hover:bg-[#52c4a8]"
+              className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] hover:bg-[#52c4a8] disabled:opacity-40"
             >
-              Genera anteprima movimenti
+              Vedi anteprima ({liveMappingRows.length} movimenti)
             </button>
           </div>
         </div>
@@ -859,15 +1177,32 @@ export function ImportStatementView({
       {/* STEP 3: ANTEPRIMA PRIMA DEL SALVATAGGIO */}
       {step === 'preview' && (
         <div className="space-y-3.5">
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setStep('mapping')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#52c4a8]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Modifica colonne
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('upload')
+                  setRawData(null)
+                  setPreviewRows([])
+                  setMatchedProfileName(null)
+                }}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 hover:text-white"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Cambia file
+              </button>
+              {rawData?.sourceKind !== 'pdf' && (
+                <button
+                  type="button"
+                  onClick={() => setStep('mapping')}
+                  className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-white/15"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Colonne
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => void handleConfirmImport()}
@@ -877,6 +1212,15 @@ export function ImportStatementView({
               Importa {stats.toImport} movimenti
             </button>
           </div>
+
+          {matchedProfileName && (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] text-emerald-200">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span>
+                Profilo riconosciuto: <strong>{matchedProfileName}</strong>
+              </span>
+            </div>
+          )}
 
           {/* Contatori anteprima */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1287,6 +1631,12 @@ export function ImportStatementView({
               </button>
             </div>
 
+            {pickerError && (
+              <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+                {pickerError}
+              </div>
+            )}
+
             {pickerHasMixedTypes ? (
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/15 p-3 text-xs text-amber-200">
                 Hai selezionato sia Uscite che Entrate: seleziona solo righe
@@ -1294,6 +1644,110 @@ export function ImportStatementView({
               </div>
             ) : (
               <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-slate-400">
+                    {pickerFlowKind === 'expense' ? 'Uscite' : 'Entrate'}
+                  </span>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreatingCatMode(
+                          creatingCatMode === 'macro' ? 'none' : 'macro',
+                        )
+                        setNewCatName('')
+                        setPickerError(null)
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#52c4a8] hover:bg-white/10"
+                    >
+                      <FolderPlus className="h-3.5 w-3.5" />
+                      Nuova macro
+                    </button>
+                    {pickerMacros.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCreatingCatMode(
+                            creatingCatMode === 'sub' ? 'none' : 'sub',
+                          )
+                          setNewCatParentId(pickerCatId ?? pickerMacros[0].id)
+                          setNewCatName('')
+                          setPickerError(null)
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Nuova sottocat.
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {creatingCatMode !== 'none' && (
+                  <div className="space-y-2 rounded-xl border border-[#45b398]/35 bg-[#0d1311] p-3">
+                    <div className="text-[11px] font-semibold text-[#52c4a8]">
+                      {creatingCatMode === 'macro'
+                        ? 'Nuova macrocategoria'
+                        : 'Nuova sottocategoria'}
+                    </div>
+                    {creatingCatMode === 'sub' && (
+                      <select
+                        value={
+                          newCatParentId ||
+                          pickerCatId ||
+                          pickerMacros[0]?.id ||
+                          ''
+                        }
+                        onChange={(e) => setNewCatParentId(e.target.value)}
+                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white"
+                      >
+                        {pickerMacros.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            In: {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={newCatName}
+                        onChange={(e) => setNewCatName(e.target.value)}
+                        placeholder={
+                          creatingCatMode === 'macro'
+                            ? 'Es. Fast Food, Salute...'
+                            : "Es. McDonald's, Farmacia..."
+                        }
+                        className="flex-1 rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleCreateCategoryInPicker()}
+                        className="rounded-lg bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                      >
+                        Crea
+                      </button>
+                    </div>
+                    {creatingCatMode === 'macro' && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {CATEGORY_COLOR_PALETTE.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setNewCatColor(c)}
+                            style={{ backgroundColor: c }}
+                            className={`h-5 w-5 rounded-full ${
+                              newCatColor === c
+                                ? 'ring-2 ring-white'
+                                : 'opacity-70'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -1332,12 +1786,27 @@ export function ImportStatementView({
                   ))}
                 </div>
 
-                {pickerCatId &&
-                  (subsByParent.get(pickerCatId) ?? []).length > 0 && (
-                    <div className="rounded-xl border border-white/10 bg-[#0d1311]/70 p-2.5">
-                      <div className="mb-1.5 text-[11px] text-slate-400">
-                        Sottocategoria:
-                      </div>
+                {pickerCatId && (
+                  <div className="rounded-xl border border-white/10 bg-[#0d1311]/70 p-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-slate-400">
+                        Sottocategoria (opzionale):
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCreatingCatMode('sub')
+                          setNewCatParentId(pickerCatId)
+                          setNewCatName('')
+                          setPickerError(null)
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52c4a8] hover:underline"
+                      >
+                        <Plus className="h-3 w-3" />
+                        Aggiungi sottocategoria
+                      </button>
+                    </div>
+                    {(subsByParent.get(pickerCatId) ?? []).length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
                         {(subsByParent.get(pickerCatId) ?? []).map((s) => (
                           <button
@@ -1356,21 +1825,53 @@ export function ImportStatementView({
                           </button>
                         ))}
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="text-[11px] text-slate-500">
+                        Nessuna sottocategoria ancora: puoi aggiungerla qui sopra.
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {pickerCatId && (
+                  <div className="rounded-xl border border-white/10 bg-[#0d1311]/60 p-2.5 space-y-2">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={saveRuleOnApply}
+                        onChange={(e) => setSaveRuleOnApply(e.target.checked)}
+                        className="accent-[#45b398]"
+                      />
+                      <span>
+                        Crea regola automatica e applica alle simili qui
+                      </span>
+                    </label>
+                    {saveRuleOnApply && (
+                      <div className="space-y-1">
+                        <input
+                          type="text"
+                          value={pickerRulePattern}
+                          onChange={(e) => setPickerRulePattern(e.target.value)}
+                          placeholder="Parola da riconoscere (es. mcdonald)"
+                          className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                        />
+                        {matchingPreviewForRuleCount > 0 && (
+                          <div className="text-[11px] text-[#6bd9be]">
+                            Applicherà questa categoria anche ad altr
+                            {matchingPreviewForRuleCount === 1 ? 'a' : 'e'}{' '}
+                            <strong>{matchingPreviewForRuleCount}</strong> rig
+                            {matchingPreviewForRuleCount === 1 ? 'a' : 'he'}{' '}
+                            simili in anteprima.
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <button
                   type="button"
-                  onClick={() => {
-                    updatePreviewRows(pickerTargetIds, (r) => ({
-                      ...r,
-                      categoryId: pickerCatId,
-                      subcategoryId: pickerCatId ? pickerSubId : null,
-                      status: pickerCatId ? 'categorized' : 'uncategorized',
-                    }))
-                    setPickerTargetIds(null)
-                    setSelectedIds([])
-                  }}
+                  onClick={() => void handleApplyPicker()}
                   className="w-full rounded-2xl bg-[#45b398] py-3 text-sm font-bold text-[#071612]"
                 >
                   Applica

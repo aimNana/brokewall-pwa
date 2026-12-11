@@ -107,6 +107,10 @@ export interface AppSettings {
   lastBackupAt: number | null
   backupReminderSnoozedUntil?: number | null
   pinHash: string | null
+  /** ID delle categorie predefinite già applicate su questo dispositivo (per aggiornamenti incrementali) */
+  appliedPresetCategoryIds?: string[]
+  /** Chiavi ("kind::pattern") delle regole predefinite già applicate */
+  appliedPresetRuleKeys?: string[]
 }
 
 export interface SecureVaultRecord {

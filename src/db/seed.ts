@@ -1,5 +1,5 @@
 import type { SpeseDatabase } from './database'
-import type { Category, FlowKind, Rule } from './types'
+import type { AppSettings, Category, FlowKind, Rule } from './types'
 import { getPatternSpecificityScore } from '../utils/rulesEngine'
 
 interface PresetMacro {
@@ -25,6 +25,12 @@ export const CATEGORY_COLOR_PALETTE = [
   '#84CC16', // Lime
 ] as const
 
+/**
+ * Categorie predefinite distribuite con l'app.
+ * Ogni nuovo ID aggiunto qui (insieme alle eventuali nuove regole in PRESET_RULES_DEFS)
+ * viene aggiunto automaticamente anche a chi ha già installato l'app al primo riavvio/sblocco,
+ * senza modificare o reinserire categorie che l'utente ha già rinominato o eliminato.
+ */
 const PRESET_CATEGORIES: PresetMacro[] = [
   // Uscite
   {
@@ -247,6 +253,245 @@ export function buildPresetRules(): Rule[] {
   }))
 }
 
+/**
+ * Set iniziale delle categorie/regole v1 già presenti prima dell'introduzione del tracking
+ * su AppSettings, così chi aggiorna da v1 non si ritrova vecchie categorie predefinite
+ * che aveva volutamente eliminato, ma riceve tutte le nuove categorie aggiunte dopo v1.
+ */
+const LEGACY_V1_PRESET_CATEGORY_IDS = new Set([
+  'cat-shopping',
+  'sub-shopping-amazon',
+  'sub-shopping-vinted',
+  'sub-shopping-altro',
+  'cat-cibo',
+  'sub-cibo-justeat',
+  'sub-cibo-deliveroo',
+  'sub-cibo-ristoranti',
+  'sub-cibo-bar',
+  'cat-spesa',
+  'sub-spesa-lidl',
+  'sub-spesa-coop',
+  'sub-spesa-altro',
+  'cat-abbonamenti',
+  'sub-abb-netflix',
+  'sub-abb-altri',
+  'cat-bollette',
+  'sub-bollette-luce',
+  'sub-bollette-gas',
+  'sub-bollette-internet',
+  'sub-bollette-altro',
+  'cat-altri',
+  'sub-altri-paypal',
+  'sub-altri-varie',
+  'inc-stipendio',
+  'inc-accrediti',
+  'inc-paypal',
+  'inc-rimborsi',
+  'inc-altro',
+])
+
+const LEGACY_V1_PRESET_RULE_KEYS = new Set(
+  [
+    'expense::amazon prime',
+    'expense::prime video',
+    'expense::amazon',
+    'expense::amzn',
+    'expense::vinted',
+    'expense::zalando',
+    'expense::ikea',
+    'expense::decathlon',
+    'expense::zara',
+    'expense::shein',
+    'expense::just eat',
+    'expense::justeat',
+    'expense::deliveroo',
+    'expense::glovo',
+    'expense::ristorante',
+    'expense::pizzeria',
+    'expense::trattoria',
+    'expense::mcdonald',
+    'expense::burger king',
+    'expense::starbucks',
+    'expense::autogrill',
+    'expense::pasticceria',
+    'expense::caffetteria',
+    'expense::bar',
+    'expense::lidl',
+    'expense::ipercoop',
+    'expense::unicoop',
+    'expense::coop',
+    'expense::esselunga',
+    'expense::conad',
+    'expense::carrefour',
+    'expense::eurospin',
+    'expense::aldi',
+    'expense::despar',
+    'expense::penny',
+    'expense::pam',
+    'expense::md',
+    'expense::netflix',
+    'expense::ntflx',
+    'expense::spotify',
+    'expense::disney',
+    'expense::dazn',
+    'expense::icloud',
+    'expense::google one',
+    'expense::youtube',
+    'expense::enel',
+    'expense::eni plenitude',
+    'expense::sorgenia',
+    'expense::a2a',
+    'expense::edison',
+    'expense::hera',
+    'expense::acea',
+    'expense::iren',
+    'expense::italgas',
+    'expense::eni gas',
+    'expense::fastweb',
+    'expense::vodafone',
+    'expense::iliad',
+    'expense::windtre',
+    'expense::postemobile',
+    'expense::tim',
+    'expense::paypal',
+    'income::stipendio',
+    'income::emolumenti',
+    'income::busta paga',
+    'income::paypal',
+    'income::rimborso',
+    'income::cashback',
+    'income::storno',
+    'income::accredito',
+  ].map((k) => k.toLowerCase()),
+)
+
+function makeRuleKey(rule: Pick<Rule, 'kind' | 'pattern'>): string {
+  return `${rule.kind}::${rule.pattern.trim().toLowerCase()}`
+}
+
+export interface PresetSyncPatch {
+  addedCategories: Category[]
+  addedRules: Rule[]
+  nextAppliedCategoryIds: string[]
+  nextAppliedRuleKeys: string[]
+  needsSettingsUpdate: boolean
+}
+
+export function computePresetSyncPatch(
+  existingCategories: Category[],
+  existingRules: Rule[],
+  settings: AppSettings | undefined,
+  catalogCategories: Category[] = buildPresetCategories(),
+  catalogRules: Rule[] = buildPresetRules(),
+): PresetSyncPatch {
+  const isFreshDb = existingCategories.length === 0
+  const byId = new Map(existingCategories.map((c) => [c.id, c]))
+
+  const appliedCatIds = new Set<string>(
+    settings?.appliedPresetCategoryIds
+      ? settings.appliedPresetCategoryIds
+      : isFreshDb
+        ? []
+        : [...LEGACY_V1_PRESET_CATEGORY_IDS, ...existingCategories.map((c) => c.id)],
+  )
+
+  const addedCategories: Category[] = []
+
+  const getNextSortOrder = (kind: FlowKind, parentId: string | null): number => {
+    let maxOrder = -1
+    for (const c of byId.values()) {
+      if (c.kind === kind && c.parentId === parentId && c.sortOrder > maxOrder) {
+        maxOrder = c.sortOrder
+      }
+    }
+    return maxOrder + 1
+  }
+
+  for (const preset of catalogCategories) {
+    if (appliedCatIds.has(preset.id)) continue
+    appliedCatIds.add(preset.id)
+
+    if (byId.has(preset.id)) continue
+
+    // Non creare doppioni se l'utente ha già creato a mano una categoria con lo stesso nome nello stesso livello
+    const sameNameExists = [...byId.values()].some(
+      (c) =>
+        c.kind === preset.kind &&
+        c.parentId === preset.parentId &&
+        c.name.trim().toLowerCase() === preset.name.trim().toLowerCase(),
+    )
+    if (sameNameExists) continue
+
+    // Se è una sottocategoria ma la macro padre è stata eliminata dall'utente, non creare orfani
+    if (preset.parentId !== null && !byId.has(preset.parentId)) continue
+
+    const inserted: Category = {
+      ...preset,
+      sortOrder: isFreshDb
+        ? preset.sortOrder
+        : getNextSortOrder(preset.kind, preset.parentId),
+    }
+    byId.set(inserted.id, inserted)
+    addedCategories.push(inserted)
+  }
+
+  const existingRuleKeys = new Set(existingRules.map(makeRuleKey))
+  const existingRuleIds = new Set(existingRules.map((r) => r.id))
+  const appliedRuleKeys = new Set<string>(
+    settings?.appliedPresetRuleKeys
+      ? settings.appliedPresetRuleKeys
+      : isFreshDb
+        ? []
+        : [...LEGACY_V1_PRESET_RULE_KEYS, ...existingRuleKeys],
+  )
+
+  let nextPriority =
+    existingRules.reduce((max, r) => Math.max(max, r.priority), -1) + 1
+  const addedRules: Rule[] = []
+
+  for (const rule of catalogRules) {
+    const key = makeRuleKey(rule)
+    if (appliedRuleKeys.has(key)) continue
+    appliedRuleKeys.add(key)
+
+    if (existingRuleKeys.has(key)) continue
+    if (!byId.has(rule.categoryId)) continue
+    if (rule.subcategoryId !== null && !byId.has(rule.subcategoryId)) continue
+
+    let ruleId = rule.id
+    if (existingRuleIds.has(ruleId)) {
+      ruleId = `${rule.id}-${Date.now()}-${addedRules.length}`
+    }
+    existingRuleIds.add(ruleId)
+    existingRuleKeys.add(key)
+
+    addedRules.push({
+      ...rule,
+      id: ruleId,
+      priority: isFreshDb ? rule.priority : nextPriority++,
+    })
+  }
+
+  const prevCatSet = new Set(settings?.appliedPresetCategoryIds ?? [])
+  const prevRuleSet = new Set(settings?.appliedPresetRuleKeys ?? [])
+  const needsSettingsUpdate =
+    !settings ||
+    settings.appliedPresetCategoryIds === undefined ||
+    settings.appliedPresetRuleKeys === undefined ||
+    appliedCatIds.size !== prevCatSet.size ||
+    appliedRuleKeys.size !== prevRuleSet.size ||
+    [...appliedCatIds].some((id) => !prevCatSet.has(id)) ||
+    [...appliedRuleKeys].some((k) => !prevRuleSet.has(k))
+
+  return {
+    addedCategories,
+    addedRules,
+    nextAppliedCategoryIds: [...appliedCatIds],
+    nextAppliedRuleKeys: [...appliedRuleKeys],
+    needsSettingsUpdate,
+  }
+}
+
 const seedPromises = new WeakMap<SpeseDatabase, Promise<void>>()
 
 export function ensureDatabaseSeeded(database: SpeseDatabase): Promise<void> {
@@ -260,27 +505,27 @@ export function ensureDatabaseSeeded(database: SpeseDatabase): Promise<void> {
       database.rules,
       database.settings,
       async () => {
-        const catCount = await database.categories.count()
-        if (catCount === 0) {
-          await database.categories.bulkPut(buildPresetCategories())
+        const [existingCats, existingRules, existingSettings] = await Promise.all([
+          database.categories.toArray(),
+          database.rules.toArray(),
+          database.settings.get('app'),
+        ])
+
+        const patch = computePresetSyncPatch(
+          existingCats,
+          existingRules,
+          existingSettings,
+        )
+
+        if (patch.addedCategories.length > 0) {
+          await database.categories.bulkPut(patch.addedCategories)
+        }
+        if (patch.addedRules.length > 0) {
+          await database.rules.bulkPut(patch.addedRules)
         }
 
-        const ruleCount = await database.rules.count()
-        if (ruleCount === 0) {
-          const existingCats = new Set(
-            (await database.categories.toArray()).map((c) => c.id),
-          )
-          const validRules = buildPresetRules().filter((r) =>
-            existingCats.has(r.categoryId),
-          )
-          if (validRules.length > 0) {
-            await database.rules.bulkPut(validRules)
-          }
-        }
-
-        const settings = await database.settings.get('app')
-        if (!settings) {
-          await database.settings.put({
+        if (patch.needsSettingsUpdate) {
+          const baseSettings: AppSettings = existingSettings ?? {
             id: 'app',
             chartType: 'doughnut',
             theme: 'dark',
@@ -288,6 +533,11 @@ export function ensureDatabaseSeeded(database: SpeseDatabase): Promise<void> {
             lastBackupAt: null,
             backupReminderSnoozedUntil: null,
             pinHash: null,
+          }
+          await database.settings.put({
+            ...baseSettings,
+            appliedPresetCategoryIds: patch.nextAppliedCategoryIds,
+            appliedPresetRuleKeys: patch.nextAppliedRuleKeys,
           })
         }
       },

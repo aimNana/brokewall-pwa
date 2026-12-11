@@ -1,6 +1,9 @@
 import {
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   EyeOff,
+  MinusSquare,
   Pencil,
   RotateCcw,
   Scissors,
@@ -30,6 +33,7 @@ import {
   normalizeTextForRule,
   suggestRulePatternFromDescription,
 } from '../utils/rulesEngine'
+import { groupSimilarUncategorized } from '../utils/uncategorizedGrouping'
 import { AssignCategorySheet } from './AssignCategorySheet'
 import { SplitTransactionSheet } from './SplitTransactionSheet'
 
@@ -50,6 +54,7 @@ export function MovementsView({
 }: MovementsViewProps) {
   const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [renameText, setRenameText] = useState('')
   const [renameNote, setRenameNote] = useState('')
@@ -92,6 +97,29 @@ export function MovementsView({
   }, [visibleBase, search])
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds])
+
+  const groupedUncategorized = useMemo(
+    () =>
+      subTab === 'uncategorized' ? groupSimilarUncategorized(filtered) : [],
+    [subTab, filtered],
+  )
+
+  const toggleGroupExpanded = (groupKey: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }))
+  }
+
+  const toggleGroupSelection = (itemIds: string[]) => {
+    const allSelected = itemIds.every((id) => selectedSet.has(id))
+    setSelectedIds((prev) => {
+      if (allSelected) {
+        const removeSet = new Set(itemIds)
+        return prev.filter((id) => !removeSet.has(id))
+      }
+      const next = new Set(prev)
+      for (const id of itemIds) next.add(id)
+      return [...next]
+    })
+  }
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -259,7 +287,7 @@ export function MovementsView({
           <span>
             {selectedIds.length > 0
               ? `${selectedIds.length} selezionati`
-              : 'Tocca le spunte per assegnare in blocco'}
+              : `${groupedUncategorized.length} voci · simili entro 10 € raggruppati`}
           </span>
           <button
             type="button"
@@ -290,296 +318,449 @@ export function MovementsView({
         </div>
       ) : (
         <div className="space-y-2.5">
-          {filtered.map((tx) => {
-            const macro = tx.categoryId ? categoriesById.get(tx.categoryId) : null
-            const sub = tx.subcategoryId
-              ? categoriesById.get(tx.subcategoryId)
-              : null
-            const isExpense = tx.type === 'expense'
-            const isSelected = selectedSet.has(tx.id)
-            const isRenaming = renamingId === tx.id
-            const splitSummary = formatSplitSummaryText(
-              tx,
-              categoriesById,
-              formatCurrencyCents,
-            )
+          {(() => {
+            const renderTransactionCard = (
+              tx: Transaction,
+              insideGroup = false,
+            ) => {
+              const macro = tx.categoryId
+                ? categoriesById.get(tx.categoryId)
+                : null
+              const sub = tx.subcategoryId
+                ? categoriesById.get(tx.subcategoryId)
+                : null
+              const isExpense = tx.type === 'expense'
+              const isSelected = selectedSet.has(tx.id)
+              const isRenaming = renamingId === tx.id
+              const splitSummary = formatSplitSummaryText(
+                tx,
+                categoriesById,
+                formatCurrencyCents,
+              )
 
-            return (
-              <div
-                key={tx.id}
-                className={`rounded-2xl border p-3.5 transition ${
-                  isSelected
-                    ? 'border-[#45b398] bg-[#182622]'
-                    : 'border-white/10 bg-[#151e1b]'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    {subTab === 'uncategorized' && (
+              return (
+                <div
+                  key={tx.id}
+                  className={`rounded-2xl border p-3.5 transition ${
+                    isSelected
+                      ? 'border-[#45b398] bg-[#182622]'
+                      : insideGroup
+                        ? 'border-white/10 bg-[#0d1311]/70'
+                        : 'border-white/10 bg-[#151e1b]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      {subTab === 'uncategorized' && (
+                        <button
+                          type="button"
+                          onClick={() => toggleSelect(tx.id)}
+                          aria-label={`Seleziona ${tx.customName}`}
+                          className="mt-0.5 text-slate-400 hover:text-[#52c4a8]"
+                        >
+                          {isSelected ? (
+                            <CheckSquare className="h-5 w-5 text-[#52c4a8]" />
+                          ) : (
+                            <Square className="h-5 w-5" />
+                          )}
+                        </button>
+                      )}
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                tx.status === 'ignored'
+                                  ? '#64748B'
+                                  : (macro?.color ?? '#F59E0B'),
+                            }}
+                          />
+                          <span className="truncate text-sm font-semibold text-white">
+                            {tx.customName}
+                          </span>
+                        </div>
+
+                        {tx.originalDescription &&
+                          tx.originalDescription !== tx.customName && (
+                            <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                              Banca: {tx.originalDescription}
+                            </div>
+                          )}
+
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                          <span>{formatShortItalianDate(tx.date)}</span>
+                          <span>·</span>
+                          {tx.status === 'ignored' ? (
+                            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
+                              Ignorato
+                            </span>
+                          ) : macro ? (
+                            <span className="text-slate-300">
+                              {macro.name}
+                              {sub ? ` / ${sub.name}` : ''}
+                            </span>
+                          ) : (
+                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                              Da categorizzare
+                            </span>
+                          )}
+                        </div>
+
+                        {splitSummary && (
+                          <div className="mt-1 text-[11px] font-medium text-[#52c4a8]">
+                            {splitSummary}
+                          </div>
+                        )}
+
+                        {tx.note && (
+                          <div className="mt-1 text-[11px] text-slate-400">
+                            Nota: {tx.note}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right tabular-nums">
+                      <span
+                        className={`text-sm font-bold ${
+                          tx.status === 'ignored'
+                            ? 'text-slate-500 line-through'
+                            : isExpense
+                              ? 'text-rose-300'
+                              : 'text-emerald-300'
+                        }`}
+                      >
+                        {formatCurrencyCents(getEffectiveAmountCents(tx), {
+                          signedExpense: isExpense,
+                          showPlus: !isExpense,
+                        })}
+                      </span>
+                      {tx.reimbursedCents ? (
+                        <div className="text-[10px] text-slate-500 line-through">
+                          {formatCurrencyCents(tx.amountCents, {
+                            signedExpense: isExpense,
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Form inline rinomina + rematch */}
+                  {isRenaming ? (
+                    <div className="mt-3 space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-2.5">
+                      <div className="text-[11px] text-[#52c4a8]">
+                        Dai un nome (es. &ldquo;Netflix&rdquo;): se esiste una
+                        regola, assegna la categoria da sola.
+                      </div>
+                      <input
+                        type="text"
+                        value={renameText}
+                        onChange={(e) => setRenameText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') void handleRenameSubmit(tx)
+                        }}
+                        autoFocus
+                        placeholder="Nome personalizzato..."
+                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-2 text-sm text-white focus:border-[#45b398] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={renameNote}
+                        onChange={(e) => setRenameNote(e.target.value)}
+                        placeholder="Nota opzionale (es. cosa hai comprato su PayPal)"
+                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                      />
+                      {tx.type === 'expense' && tx.status !== 'ignored' && (
+                        <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-slate-300">
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={tx.isRecurring}
+                              onChange={(e) =>
+                                void updateTransactionRecurring(
+                                  db,
+                                  tx.id,
+                                  e.target.checked,
+                                  tx.recurringPeriod ?? 'monthly',
+                                )
+                              }
+                              className="h-3.5 w-3.5 accent-[#45b398]"
+                            />
+                            <span>Spesa fissa / ricorrente</span>
+                          </label>
+                          {tx.isRecurring && (
+                            <select
+                              value={tx.recurringPeriod ?? 'monthly'}
+                              onChange={(e) =>
+                                void updateTransactionRecurring(
+                                  db,
+                                  tx.id,
+                                  true,
+                                  e.target.value as RecurringPeriod,
+                                )
+                              }
+                              className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-[11px] text-white"
+                            >
+                              <option value="monthly">Mensile</option>
+                              <option value="yearly">Annuale</option>
+                              <option value="weekly">Settimanale</option>
+                            </select>
+                          )}
+                        </div>
+                      )}
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setRenamingId(null)}
+                          className="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-slate-300"
+                        >
+                          Annulla
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleRenameSubmit(tx)}
+                          className="rounded-lg bg-[#45b398] px-3 py-1.5 text-xs font-bold text-[#071612]"
+                        >
+                          Salva nome
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      {tx.status !== 'ignored' && (
+                        <button
+                          type="button"
+                          onClick={() => openAssignFor([tx])}
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#45b398]/15 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-[#45b398]/25"
+                        >
+                          <Tag className="h-3.5 w-3.5" />
+                          {macro ? 'Cambia categoria' : 'Scegli categoria'}
+                        </button>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => toggleSelect(tx.id)}
-                        aria-label={`Seleziona ${tx.customName}`}
+                        onClick={() => {
+                          setRenamingId(tx.id)
+                          setRenameText(tx.customName)
+                          setRenameNote(tx.note ?? '')
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Rinomina
+                      </button>
+
+                      {subTab === 'uncategorized' && !insideGroup && (
+                        <button
+                          type="button"
+                          onClick={() => selectSimilarTo(tx)}
+                          className="rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
+                        >
+                          Seleziona simili
+                        </button>
+                      )}
+
+                      {tx.type === 'expense' && tx.status !== 'ignored' && (
+                        <button
+                          type="button"
+                          onClick={() => setSplitTx(tx)}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs ${
+                            tx.reimbursedCents ||
+                            (tx.splits && tx.splits.length > 0)
+                              ? 'bg-[#45b398]/20 font-semibold text-[#7de4ca]'
+                              : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                          }`}
+                        >
+                          <Scissors className="h-3.5 w-3.5" />
+                          Dividi
+                        </button>
+                      )}
+
+                      {tx.status === 'ignored' ? (
+                        <button
+                          type="button"
+                          onClick={() => void restoreIgnoredTransaction(db, tx)}
+                          className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Ripristina
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void markTransactionsIgnored(db, [tx.id])}
+                          title="Segna come giroconto o movimento interno da ignorare"
+                          className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-400 hover:bg-white/10"
+                        >
+                          <EyeOff className="h-3.5 w-3.5" />
+                          Ignora
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Eliminare "${tx.customName}"?`)) {
+                            void deleteTransaction(db, tx.id)
+                          }
+                        }}
+                        aria-label={`Elimina ${tx.customName}`}
+                        className="ml-auto rounded-xl p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            }
+
+            if (subTab !== 'uncategorized') {
+              return filtered.map((tx) => renderTransactionCard(tx))
+            }
+
+            return groupedUncategorized.map((group) => {
+              if (group.items.length === 1) {
+                return renderTransactionCard(group.items[0])
+              }
+
+              const isExpanded = Boolean(expandedGroups[group.key])
+              const isExpense = group.type === 'expense'
+              const itemIds = group.items.map((t) => t.id)
+              const selectedCount = itemIds.filter((id) =>
+                selectedSet.has(id),
+              ).length
+              const allSelected = selectedCount === group.items.length
+              const someSelected = selectedCount > 0 && !allSelected
+              const rangeLabel =
+                group.minAmountCents === group.maxAmountCents
+                  ? formatCurrencyCents(group.minAmountCents, {
+                      signedExpense: isExpense,
+                      showPlus: !isExpense,
+                    })
+                  : `${formatCurrencyCents(group.minAmountCents, {
+                      signedExpense: isExpense,
+                      showPlus: !isExpense,
+                    })} / ${formatCurrencyCents(group.maxAmountCents, {
+                      signedExpense: isExpense,
+                      showPlus: !isExpense,
+                    })}`
+              const dateRangeLabel =
+                group.minDate === group.maxDate
+                  ? formatShortItalianDate(group.maxDate)
+                  : `${formatShortItalianDate(group.minDate)} – ${formatShortItalianDate(group.maxDate)}`
+
+              return (
+                <div
+                  key={group.key}
+                  className={`rounded-2xl border p-3.5 transition ${
+                    allSelected
+                      ? 'border-[#45b398] bg-[#182622]'
+                      : 'border-white/10 bg-[#151e1b]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleGroupSelection(itemIds)}
+                        aria-label={`Seleziona gruppo ${group.displayName}`}
                         className="mt-0.5 text-slate-400 hover:text-[#52c4a8]"
                       >
-                        {isSelected ? (
+                        {allSelected ? (
                           <CheckSquare className="h-5 w-5 text-[#52c4a8]" />
+                        ) : someSelected ? (
+                          <MinusSquare className="h-5 w-5 text-[#52c4a8]" />
                         ) : (
                           <Square className="h-5 w-5" />
                         )}
                       </button>
-                    )}
 
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor:
-                              tx.status === 'ignored'
-                                ? '#64748B'
-                                : (macro?.color ?? '#F59E0B'),
-                          }}
-                        />
-                        <span className="truncate text-sm font-semibold text-white">
-                          {tx.customName}
-                        </span>
-                      </div>
-
-                      {tx.originalDescription &&
-                        tx.originalDescription !== tx.customName && (
-                          <div className="mt-0.5 truncate text-[11px] text-slate-500">
-                            Banca: {tx.originalDescription}
-                          </div>
-                        )}
-
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-                        <span>{formatShortItalianDate(tx.date)}</span>
-                        <span>·</span>
-                        {tx.status === 'ignored' ? (
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-300">
-                            Ignorato
-                          </span>
-                        ) : macro ? (
-                          <span className="text-slate-300">
-                            {macro.name}
-                            {sub ? ` / ${sub.name}` : ''}
-                          </span>
-                        ) : (
-                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
-                            Da categorizzare
-                          </span>
-                        )}
-                      </div>
-
-                      {splitSummary && (
-                        <div className="mt-1 text-[11px] font-medium text-[#52c4a8]">
-                          {splitSummary}
-                        </div>
-                      )}
-
-                      {tx.note && (
-                        <div className="mt-1 text-[11px] text-slate-400">
-                          Nota: {tx.note}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-right tabular-nums">
-                    <span
-                      className={`text-sm font-bold ${
-                        tx.status === 'ignored'
-                          ? 'text-slate-500 line-through'
-                          : isExpense
-                            ? 'text-rose-300'
-                            : 'text-emerald-300'
-                      }`}
-                    >
-                      {formatCurrencyCents(getEffectiveAmountCents(tx), {
-                        signedExpense: isExpense,
-                        showPlus: !isExpense,
-                      })}
-                    </span>
-                    {tx.reimbursedCents ? (
-                      <div className="text-[10px] text-slate-500 line-through">
-                        {formatCurrencyCents(tx.amountCents, {
-                          signedExpense: isExpense,
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Form inline rinomina + rematch */}
-                {isRenaming ? (
-                  <div className="mt-3 space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-2.5">
-                    <div className="text-[11px] text-[#52c4a8]">
-                      Dai un nome (es. &ldquo;Netflix&rdquo;): se esiste una
-                      regola, assegna la categoria da sola.
-                    </div>
-                    <input
-                      type="text"
-                      value={renameText}
-                      onChange={(e) => setRenameText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') void handleRenameSubmit(tx)
-                      }}
-                      autoFocus
-                      placeholder="Nome personalizzato..."
-                      className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-2 text-sm text-white focus:border-[#45b398] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={renameNote}
-                      onChange={(e) => setRenameNote(e.target.value)}
-                      placeholder="Nota opzionale (es. cosa hai comprato su PayPal)"
-                      className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
-                    />
-                    {tx.type === 'expense' && tx.status !== 'ignored' && (
-                      <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-slate-300">
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={tx.isRecurring}
-                            onChange={(e) =>
-                              void updateTransactionRecurring(
-                                db,
-                                tx.id,
-                                e.target.checked,
-                                tx.recurringPeriod ?? 'monthly',
-                              )
-                            }
-                            className="h-3.5 w-3.5 accent-[#45b398]"
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: '#F59E0B' }}
                           />
-                          <span>Spesa fissa / ricorrente</span>
-                        </label>
-                        {tx.isRecurring && (
-                          <select
-                            value={tx.recurringPeriod ?? 'monthly'}
-                            onChange={(e) =>
-                              void updateTransactionRecurring(
-                                db,
-                                tx.id,
-                                true,
-                                e.target.value as RecurringPeriod,
-                              )
-                            }
-                            className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-[11px] text-white"
-                          >
-                            <option value="monthly">Mensile</option>
-                            <option value="yearly">Annuale</option>
-                            <option value="weekly">Settimanale</option>
-                          </select>
-                        )}
+                          <span className="truncate text-sm font-semibold text-white">
+                            {group.displayName}
+                          </span>
+                          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                            × {group.items.length}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                          <span>{dateRangeLabel}</span>
+                          <span>·</span>
+                          <span>{group.items.length} movimenti simili</span>
+                        </div>
                       </div>
-                    )}
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setRenamingId(null)}
-                        className="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-slate-300"
-                      >
-                        Annulla
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleRenameSubmit(tx)}
-                        className="rounded-lg bg-[#45b398] px-3 py-1.5 text-xs font-bold text-[#071612]"
-                      >
-                        Salva nome
-                      </button>
                     </div>
-                  </div>
-                ) : (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    {tx.status !== 'ignored' && (
-                      <button
-                        type="button"
-                        onClick={() => openAssignFor([tx])}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#45b398]/15 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-[#45b398]/25"
-                      >
-                        <Tag className="h-3.5 w-3.5" />
-                        {macro ? 'Cambia categoria' : 'Scegli categoria'}
-                      </button>
-                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRenamingId(tx.id)
-                        setRenameText(tx.customName)
-                        setRenameNote(tx.note ?? '')
-                      }}
-                      className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      Rinomina
-                    </button>
-
-                    {subTab === 'uncategorized' && (
-                      <button
-                        type="button"
-                        onClick={() => selectSimilarTo(tx)}
-                        className="rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
-                      >
-                        Seleziona simili
-                      </button>
-                    )}
-
-                    {tx.type === 'expense' && tx.status !== 'ignored' && (
-                      <button
-                        type="button"
-                        onClick={() => setSplitTx(tx)}
-                        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs ${
-                          tx.reimbursedCents || (tx.splits && tx.splits.length > 0)
-                            ? 'bg-[#45b398]/20 font-semibold text-[#7de4ca]'
-                            : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                    <div className="shrink-0 text-right tabular-nums">
+                      <span
+                        className={`text-sm font-bold ${
+                          isExpense ? 'text-rose-300' : 'text-emerald-300'
                         }`}
                       >
-                        <Scissors className="h-3.5 w-3.5" />
-                        Dividi
-                      </button>
-                    )}
+                        {rangeLabel}
+                      </span>
+                      <div className="text-[10px] text-slate-500">cad.</div>
+                    </div>
+                  </div>
 
-                    {tx.status === 'ignored' ? (
-                      <button
-                        type="button"
-                        onClick={() => void restoreIgnoredTransaction(db, tx)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Ripristina
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void markTransactionsIgnored(db, [tx.id])}
-                        title="Segna come giroconto o movimento interno da ignorare"
-                        className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-400 hover:bg-white/10"
-                      >
-                        <EyeOff className="h-3.5 w-3.5" />
-                        Ignora
-                      </button>
-                    )}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openAssignFor(group.items)}
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#45b398]/15 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-[#45b398]/25"
+                    >
+                      <Tag className="h-3.5 w-3.5" />
+                      Categoria ({group.items.length})
+                    </button>
 
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm(`Eliminare "${tx.customName}"?`)) {
-                          void deleteTransaction(db, tx.id)
-                        }
+                      onClick={async () => {
+                        await markTransactionsIgnored(db, itemIds)
+                        showToast(
+                          `${group.items.length} movimenti segnati come da ignorare`,
+                        )
                       }}
-                      aria-label={`Elimina ${tx.customName}`}
-                      className="ml-auto rounded-xl p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"
+                      className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-slate-400 hover:bg-white/10"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <EyeOff className="h-3.5 w-3.5" />
+                      Ignora tutti
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleGroupExpanded(group.key)}
+                      className="ml-auto inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                    >
+                      <span>{isExpanded ? 'Nascondi' : 'Vedi singoli'}</span>
+                      {isExpanded ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
                     </button>
                   </div>
-                )}
-              </div>
-            )
-          })}
+
+                  {isExpanded && (
+                    <div className="mt-3 space-y-2 border-t border-white/10 pt-2.5">
+                      {group.items.map((tx) =>
+                        renderTransactionCard(tx, true),
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })
+          })()}
         </div>
       )}
 

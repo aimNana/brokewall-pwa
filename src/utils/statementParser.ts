@@ -8,6 +8,7 @@ export interface RawTableData {
   delimiter: ';' | ',' | '\t'
   encoding: 'utf-8' | 'windows-1252'
   suggestedSkipRows: number
+  sourceKind?: 'table' | 'pdf'
 }
 
 export interface ParsedPreviewRow {
@@ -101,12 +102,29 @@ const HEADER_KEYWORDS = [
   'movimento',
   'importo',
   'entrate',
+  'entrata',
   'uscite',
+  'uscita',
   'dare',
   'avere',
   'addebiti',
   'accrediti',
+  'beneficiario',
+  'oggetto',
 ]
+
+function looksLikeDataRow(row: string[]): boolean {
+  const hasDate = row.some((c) => parseItalianDateToIso(c) !== null)
+  const hasAmount = row.some((c) => {
+    const t = c.trim()
+    return (
+      t !== '' &&
+      /[.,€+-]/.test(t) &&
+      parseSignedItalianAmount(t) !== null
+    )
+  })
+  return hasDate && hasAmount
+}
 
 export function detectHeaderRowIndex(rows: string[][]): number {
   const limit = Math.min(rows.length, 25)
@@ -117,6 +135,10 @@ export function detectHeaderRowIndex(rows: string[][]): number {
     const joined = nonEmpty.join(' ').toLowerCase()
     const hits = HEADER_KEYWORDS.filter((kw) => joined.includes(kw)).length
     if (hits >= 2) return i
+  }
+  // Se la prima riga contiene già una data e un importo reali, il file non ha intestazioni
+  if (rows.length > 0 && looksLikeDataRow(rows[0])) {
+    return -1
   }
   return 0
 }
@@ -142,43 +164,212 @@ export function parseCsvBuffer(buffer: ArrayBuffer): RawTableData {
   }
 }
 
+function looksLikeDecimalOrCurrencyAmount(raw: string): boolean {
+  const t = raw.trim()
+  if (!t) return false
+  if (parseSignedItalianAmount(t) === null) return false
+  // Evita codici interi brevi (es. causale ABI "43", "66", numero carta) senza separatori/segno/valuta
+  return /[.,€+-]/.test(t)
+}
+
 export function guessColumnMapping(
   headers: string[],
   sampleRows: string[][],
 ): Omit<ImportMapping, 'id' | 'name' | 'lastUsedAt'> {
-  const lower = headers.map((h) => h.toLowerCase().trim())
+  const maxCols = Math.max(
+    headers.length,
+    ...sampleRows.slice(0, 15).map((r) => r.length),
+    0,
+  )
+  const lower = Array.from({ length: maxCols }, (_, i) =>
+    (headers[i] ?? '').toLowerCase().trim(),
+  )
+  const samples = sampleRows.slice(0, 15)
 
-  const findCol = (keywords: string[], fallback = 0): number => {
-    const idx = lower.findIndex((h) => keywords.some((kw) => h.includes(kw)))
-    return idx >= 0 ? idx : fallback
+  // Statistiche sui dati reali per ogni colonna
+  const dateHits = Array<number>(maxCols).fill(0)
+  const amountHits = Array<number>(maxCols).fill(0)
+  const strictAmountHits = Array<number>(maxCols).fill(0)
+  const nonEmptyCounts = Array<number>(maxCols).fill(0)
+  const totalLen = Array<number>(maxCols).fill(0)
+  let isoDateHits = 0
+
+  for (const row of samples) {
+    for (let col = 0; col < maxCols; col++) {
+      const val = (row[col] ?? '').trim()
+      if (!val) continue
+      nonEmptyCounts[col]++
+      totalLen[col] += val.length
+      if (parseItalianDateToIso(val) !== null) {
+        dateHits[col]++
+        if (/^\d{4}-\d{2}-\d{2}/.test(val)) isoDateHits++
+      }
+      if (parseSignedItalianAmount(val) !== null) {
+        amountHits[col]++
+      }
+      if (looksLikeDecimalOrCurrencyAmount(val)) {
+        strictAmountHits[col]++
+      }
+    }
   }
 
-  const dateCol = findCol(['data contabile', 'data operazione', 'data', 'date'], 0)
-  const descCol = findCol(
-    ['descrizione', 'causale', 'dettagli', 'movimento', 'beneficiario', 'oggetto'],
-    Math.min(1, Math.max(0, headers.length - 1)),
-  )
+  const isBalanceHeader = (h: string) =>
+    ['saldo', 'disponibile', 'progressivo', 'balance'].some((kw) =>
+      h.includes(kw),
+    )
 
-  const incomeColIdx = lower.findIndex((h) =>
-    ['entrate', 'avere', 'accrediti', 'entrata'].some((kw) => h.includes(kw)),
-  )
-  const expenseColIdx = lower.findIndex((h) =>
-    ['uscite', 'dare', 'addebiti', 'uscita'].some((kw) => h.includes(kw)),
-  )
+  // 1. Colonna Data: preferisci titolo coerente con date reali nei campioni, altrimenti migliore colonna date
+  const dateHeaderPriority = ['data contabile', 'data operazione', 'data', 'date']
+  let dateCol = -1
+  for (const kw of dateHeaderPriority) {
+    const idx = lower.findIndex(
+      (h, col) =>
+        h.includes(kw) &&
+        !h.includes('valuta') &&
+        (samples.length === 0 || dateHits[col] > 0),
+    )
+    if (idx >= 0) {
+      dateCol = idx
+      break
+    }
+  }
+  if (dateCol < 0) {
+    const anyDateHeader = lower.findIndex(
+      (h, col) =>
+        dateHeaderPriority.some((kw) => h.includes(kw)) &&
+        (samples.length === 0 || dateHits[col] > 0),
+    )
+    if (anyDateHeader >= 0) dateCol = anyDateHeader
+  }
+  if (dateCol < 0) {
+    let bestHits = 0
+    for (let col = 0; col < maxCols; col++) {
+      if (dateHits[col] > bestHits) {
+        bestHits = dateHits[col]
+        dateCol = col
+      }
+    }
+  }
+  if (dateCol < 0) dateCol = 0
 
-  const isSplit = incomeColIdx >= 0 && expenseColIdx >= 0
-  const amountColIdx = lower.findIndex((h) =>
-    ['importo', 'ammontare', 'valore', 'amount'].some((kw) => h.includes(kw)),
-  )
-
-  // Verifica formato data dai primi campioni
-  let dateFormat: 'DD/MM/YYYY' | 'YYYY-MM-DD' = 'DD/MM/YYYY'
-  for (const row of sampleRows.slice(0, 5)) {
+  // Formato data reale sulla colonna scelta
+  let dateFormat: 'DD/MM/YYYY' | 'YYYY-MM-DD' =
+    isoDateHits > 0 ? 'YYYY-MM-DD' : 'DD/MM/YYYY'
+  for (const row of samples.slice(0, 8)) {
     const val = (row[dateCol] ?? '').trim()
     if (/^\d{4}-\d{2}-\d{2}/.test(val)) {
       dateFormat = 'YYYY-MM-DD'
       break
     }
+  }
+
+  // 2. Colonne Importo (unica vs Entrate/Uscite separate), escludendo colonne saldo e codici ABI
+  let incomeColIdx = lower.findIndex(
+    (h) =>
+      !isBalanceHeader(h) &&
+      ['entrate', 'avere', 'accrediti', 'entrata'].some((kw) => h.includes(kw)),
+  )
+  let expenseColIdx = lower.findIndex(
+    (h) =>
+      !isBalanceHeader(h) &&
+      ['uscite', 'dare', 'addebiti', 'uscita'].some((kw) => h.includes(kw)),
+  )
+
+  const headerAmountIdx = lower.findIndex(
+    (h) =>
+      !isBalanceHeader(h) &&
+      ['importo', 'ammontare', 'valore', 'amount'].some((kw) => h.includes(kw)),
+  )
+
+  // Se i titoli non dicono split, controlla se nei dati reali ci sono 2 colonne importo complementari
+  const numericCandidates = Array.from({ length: maxCols }, (_, col) => col).filter(
+    (col) =>
+      col !== dateCol &&
+      !isBalanceHeader(lower[col]) &&
+      (strictAmountHits[col] > 0 ||
+        (amountHits[col] >= Math.max(2, Math.ceil(samples.length * 0.4)) &&
+          nonEmptyCounts[col] > 0)),
+  )
+
+  let isSplit =
+    incomeColIdx >= 0 && expenseColIdx >= 0 && incomeColIdx !== expenseColIdx
+
+  if (!isSplit && headerAmountIdx < 0 && numericCandidates.length >= 2) {
+    // Verifica se due colonne importo sono mutualmente esclusive (tipico Uscite / Entrate)
+    for (let a = 0; a < numericCandidates.length && !isSplit; a++) {
+      for (let b = a + 1; b < numericCandidates.length; b++) {
+        const colA = numericCandidates[a]
+        const colB = numericCandidates[b]
+        let bothFilled = 0
+        let oneFilled = 0
+        for (const row of samples) {
+          const hasA = parseSignedItalianAmount(row[colA] ?? '') !== null
+          const hasB = parseSignedItalianAmount(row[colB] ?? '') !== null
+          if (hasA && hasB) bothFilled++
+          else if (hasA || hasB) oneFilled++
+        }
+        if (oneFilled >= 2 && bothFilled === 0) {
+          isSplit = true
+          // Convenzione italiana: Uscite/Dare prima di Entrate/Avere (salvo hint)
+          expenseColIdx = colA
+          incomeColIdx = colB
+          break
+        }
+      }
+    }
+  }
+
+  let amountColIdx = headerAmountIdx
+  if (!isSplit && amountColIdx < 0) {
+    const sorted = [...numericCandidates].sort(
+      (a, b) =>
+        strictAmountHits[b] * 10 +
+        amountHits[b] -
+        (strictAmountHits[a] * 10 + amountHits[a]),
+    )
+    amountColIdx = sorted[0] ?? Math.min(2, Math.max(0, maxCols - 1))
+  }
+
+  // 3. Colonna Descrizione: titolo coerente oppure colonna testo più descrittiva
+  const descKeywords = [
+    'descrizione',
+    'causale',
+    'dettagli',
+    'operazione',
+    'movimento',
+    'beneficiario',
+    'oggetto',
+  ]
+  const usedAmountCols = new Set(
+    isSplit ? [incomeColIdx, expenseColIdx] : [amountColIdx],
+  )
+  let descCol = lower.findIndex(
+    (h, col) =>
+      col !== dateCol &&
+      !usedAmountCols.has(col) &&
+      descKeywords.some((kw) => h.includes(kw)) &&
+      (samples.length === 0 ||
+        (dateHits[col] < nonEmptyCounts[col] &&
+          strictAmountHits[col] === 0)),
+  )
+
+  if (descCol < 0) {
+    let bestScore = -1
+    for (let col = 0; col < maxCols; col++) {
+      if (col === dateCol || usedAmountCols.has(col)) continue
+      if (isBalanceHeader(lower[col])) continue
+      if (nonEmptyCounts[col] === 0) continue
+      if (dateHits[col] === nonEmptyCounts[col]) continue
+      if (strictAmountHits[col] === nonEmptyCounts[col]) continue
+      const avg = totalLen[col] / nonEmptyCounts[col]
+      if (avg > bestScore) {
+        bestScore = avg
+        descCol = col
+      }
+    }
+  }
+  if (descCol < 0) {
+    descCol = Math.min(1, Math.max(0, maxCols - 1))
   }
 
   return {
@@ -188,11 +379,7 @@ export function guessColumnMapping(
     dateCol,
     descCol,
     amountMode: isSplit ? 'split' : 'single',
-    amountCol: isSplit
-      ? null
-      : amountColIdx >= 0
-        ? amountColIdx
-        : Math.min(2, Math.max(0, headers.length - 1)),
+    amountCol: isSplit ? null : amountColIdx,
     incomeCol: isSplit ? incomeColIdx : null,
     expenseCol: isSplit ? expenseColIdx : null,
     dateFormat,
@@ -335,6 +522,14 @@ export function detectLikelyTransfer(description: string): boolean {
   return TRANSFER_HINTS.some((hint) => lower.includes(hint))
 }
 
+export function extractCleanDisplayName(originalDescription: string): string {
+  const merchantMatch = originalDescription.match(/\besercente\s*[:\-]?\s*(.+)$/i)
+  if (merchantMatch && merchantMatch[1].trim()) {
+    return merchantMatch[1].trim()
+  }
+  return originalDescription.trim()
+}
+
 export function buildPreviewRows(
   rows: string[][],
   mapping: Pick<
@@ -351,7 +546,7 @@ export function buildPreviewRows(
   rules: Rule[],
   existingDedupCounts: Map<string, number>,
 ): ParsedPreviewRow[] {
-  const dataRows = rows.slice(mapping.skipRows + 1)
+  const dataRows = rows.slice(Math.max(0, mapping.skipRows + 1))
   const seenInFile = new Map<string, number>()
   const result: ParsedPreviewRow[] = []
 
@@ -408,15 +603,16 @@ export function buildPreviewRows(
     seenInFile.set(dedupKey, fileSeen + 1)
     const isDuplicate = fileSeen < existingCount
 
+    const cleanDisplayName = extractCleanDisplayName(origDesc)
     const matchedRule = findMatchingRule(origDesc, type, rules)
     const isLikelyTransfer = detectLikelyTransfer(origDesc)
 
     result.push({
       tempId: `imp-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-      rowNumber: mapping.skipRows + 2 + idx,
+      rowNumber: Math.max(0, mapping.skipRows + 1) + 1 + idx,
       date,
       originalDescription: origDesc,
-      customName: origDesc,
+      customName: cleanDisplayName,
       note: '',
       amountCents,
       type,
