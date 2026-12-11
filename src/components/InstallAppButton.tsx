@@ -8,7 +8,7 @@ interface InstallAppButtonProps {
 
 export function InstallAppButton({ compact = false }: InstallAppButtonProps) {
   const { isInstalled, canNativeInstall, triggerInstall } = usePwaInstall()
-  const [showManualHint, setShowManualHint] = useState(false)
+  const [unavailableNote, setUnavailableNote] = useState(false)
 
   if (isInstalled) {
     return (
@@ -19,15 +19,17 @@ export function InstallAppButton({ compact = false }: InstallAppButtonProps) {
     )
   }
 
+  // Se il browser non espone l'installazione automatica (es. dev locale o Safari iOS),
+  // mostra il pulsante solo quando è pronto oppure avvisa in modo chiaro senza muri di testo.
   const handleClick = async () => {
     const res = await triggerInstall()
-    if (res === 'manual') {
-      setShowManualHint((v) => !v)
+    if (res === 'unavailable') {
+      setUnavailableNote(true)
     }
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <button
         type="button"
         onClick={() => void handleClick()}
@@ -41,42 +43,33 @@ export function InstallAppButton({ compact = false }: InstallAppButtonProps) {
           </div>
           <div>
             <div className="text-xs font-bold text-white">
-              Installa come App sul telefono / PC
+              Installa come App
             </div>
             <div className="text-[11px] text-slate-300">
               {canNativeInstall
-                ? 'Tocca per creare l’icona e usarla offline'
-                : 'Crea l’icona nella schermata Home'}
+                ? 'Pronta: tocca per installare subito'
+                : 'Apri su Chrome (HTTPS / GitHub Pages) per installare'}
             </div>
           </div>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#45b398] px-3 py-1.5 text-xs font-bold text-[#071612]">
+        <span
+          className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${
+            canNativeInstall
+              ? 'bg-[#45b398] text-[#071612]'
+              : 'bg-white/10 text-slate-200'
+          }`}
+        >
           <Download className="h-3.5 w-3.5" />
           Installa
         </span>
       </button>
 
-      {showManualHint && (
-        <div className="rounded-xl border border-white/10 bg-[#0d1311]/80 p-3 text-[11px] text-slate-300 leading-relaxed space-y-1">
-          <div className="font-semibold text-white">
-            Se il browser non apre il popup automatico:
-          </div>
-          <div>
-            • <strong>Android (Chrome):</strong> tocca il menu{' '}
-            <strong>⋮</strong> in alto a destra →{' '}
-            <strong>Installa app</strong> (o{' '}
-            <strong>Aggiungi a schermata Home</strong>).
-          </div>
-          <div>
-            • <strong>iPhone (Safari):</strong> tocca{' '}
-            <strong>Condividi</strong> in basso →{' '}
-            <strong>Aggiungi alla schermata Home</strong>.
-          </div>
-          <div>
-            • <strong>PC (Chrome/Edge):</strong> clicca l&rsquo;icona di
-            installazione nella barra degli indirizzi in alto a destra.
-          </div>
-        </div>
+      {unavailableNote && !canNativeInstall && (
+        <p className="px-1 text-[11px] text-amber-200">
+          Questo browser non ha ancora attivato l&rsquo;installazione automatica
+          su questa pagina (su iPhone Safari usa Condividi → Aggiungi a
+          schermata Home; su Android Chrome usa il link HTTPS di GitHub Pages).
+        </p>
       )}
     </div>
   )
