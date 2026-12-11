@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="./public/icon-192.png" alt="Spese & Entrate icon" width="88" height="88" />
-  <h1>Spese &amp; Entrate</h1>
+  <img src="./public/icon-192.png" alt="BrokeWall icon" width="88" height="88" />
+  <h1>BrokeWall</h1>
   <p>
-    <strong>Private, offline-first personal finance &amp; bank statement tracker PWA.</strong><br />
-    <sub>Designed for one-handed mobile use · Zero backend · Italian UI</sub>
+    <strong>Another BROKE in the WALLet</strong><br />
+    <sub>Private, offline-first personal finance &amp; bank statement tracker PWA · Designed for one-handed mobile use · Zero backend · Italian UI</sub>
   </p>
   <p>
-    <a href="https://aimnana.github.io/spese-pwa/">
+    <a href="https://aimnana.github.io/brokewall-pwa/">
       <img src="https://img.shields.io/badge/Open_PWA-GitHub_Pages-45b398?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open PWA on GitHub Pages" />
     </a>
     <img src="https://img.shields.io/badge/Offline_First-IndexedDB-0ea5e9?style=for-the-badge" alt="Offline-First IndexedDB" />
@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/UI-Italiano-059669?style=for-the-badge" alt="UI in Italian" />
   </p>
   <p>
-    <a href="https://github.com/aimNana/spese-pwa/issues/new?title=Request%3A%20English%20UI%20translation&body=Hi!%20I%20would%20love%20to%20use%20Spese%20%26%20Entrate%20with%20an%20English%20UI.">
+    <a href="https://github.com/aimNana/brokewall-pwa/issues/new?title=Request%3A%20English%20UI%20translation&body=Hi!%20I%20would%20love%20to%20use%20BrokeWall%20with%20an%20English%20UI.">
       <img src="https://img.shields.io/badge/English_UI%3F-Request_Translation-f59e0b?style=flat-square&logo=github&logoColor=white" alt="Request English UI translation via GitHub Issue" />
     </a>
   </p>
@@ -24,7 +24,7 @@
 
 ## Overview
 
-**Spese &amp; Entrate** lets you track how much you spend, earn, and save in a few taps — by importing bank or prepaid card statements alongside quick manual entries, with zero accounts, subscriptions, or external servers.
+**BrokeWall** (*Another BROKE in the WALLet*) lets you track how much you spend, earn, and save in a few taps — by importing bank or prepaid card statements alongside quick manual entries, with zero accounts, subscriptions, or external servers.
 
 All financial data stays strictly on your own device in **IndexedDB** (with optional client-side **AES-GCM 256-bit** encryption), while automatic matching rules sort incoming transactions into customizable categories and subcategories.
 
@@ -67,6 +67,7 @@ All financial data stays strictly on your own device in **IndexedDB** (with opti
 | **Smart Rules &amp; Triage Queue** | Case-insensitive keyword rules strip noisy bank codes and numbers automatically, with reorderable priorities and retroactive matching. Unrecognized rows land in **Da categorizzare**, where similar descriptions within a `10 €` spread are visually grouped together and expandable individually. |
 | **On-the-Fly Categories** | Fully editable expense and income categories/subcategories with consistent colors across the entire app, creatable directly from manual entry, triage, or even mid-import preview. Incremental preset updates deliver new default categories safely without overwriting user edits. |
 | **Transfers, Splits &amp; Reimbursements** | Flags internal transfers/top-ups (`giroconti`) to mark as ignored without distorting totals, lets you split one transaction across multiple categories, and detects incoming reimbursements matching shared expenses. |
+| **Separate Savings Space** | Dedicated **Conto Risparmi** widget right on the Home screen to track deposits, withdrawals, or direct balance updates on a separate savings account without distorting monthly spending/income totals. |
 | **Non-Intrusive Extra Analytics** | Dedicated **Analisi** tabs for **Income**, **Year-over-Month** totals and category monthly averages, plus an **Extra** section for optional monthly **Budgets**, **Fixed vs. Variable recurring expenses**, and **Period-over-Period comparison**. |
 
 ---
@@ -103,6 +104,6 @@ GitHub Pages deployment runs automatically on every push to `main` via GitHub Ac
 
 ## Installing as a PWA
 
-1. Open **[https://aimnana.github.io/spese-pwa/](https://aimnana.github.io/spese-pwa/)** on Android (Chrome) or Desktop.
+1. Open **[https://aimnana.github.io/brokewall-pwa/](https://aimnana.github.io/brokewall-pwa/)** on Android (Chrome) or Desktop.
 2. Tap **Installa** under **Altro** (or use **Chrome Menu ⋮ → Install app / Add to Home Screen**).
 3. Once cached, the app launches standalone and works **offline**.
