@@ -52,7 +52,7 @@ export function App() {
       document.documentElement.classList.toggle('theme-light', isLight)
       const metaTheme = document.querySelector('meta[name="theme-color"]')
       if (metaTheme) {
-        metaTheme.setAttribute('content', isLight ? '#faf5ef' : '#1b1210')
+        metaTheme.setAttribute('content', isLight ? '#e8efed' : '#1b1210')
       }
     }
     apply()
