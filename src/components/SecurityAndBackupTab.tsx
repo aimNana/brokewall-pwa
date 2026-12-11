@@ -80,7 +80,7 @@ export function SecurityAndBackupTab() {
         backupPass,
       )
       triggerDownload(
-        `spese-backup-cifrato-${getTodayIsoDate()}.spese-backup.json`,
+        `brokewall-backup-cifrato-${getTodayIsoDate()}.brokewall-backup.json`,
         json,
       )
       await appVault.updateSettings({
@@ -99,7 +99,7 @@ export function SecurityAndBackupTab() {
   const handleExportPlain = async () => {
     setError(null)
     const json = buildPlainBackupJson(vault.data, vault.settings.chartType)
-    triggerDownload(`spese-backup-${getTodayIsoDate()}.json`, json)
+    triggerDownload(`brokewall-backup-${getTodayIsoDate()}.json`, json)
     await appVault.updateSettings({
       lastBackupAt: Date.now(),
       backupReminderSnoozedUntil: null,

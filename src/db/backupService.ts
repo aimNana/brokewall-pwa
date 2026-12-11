@@ -7,7 +7,7 @@ import type { ChartType } from './types'
 import type { VaultData, VaultSession } from './vaultSession'
 
 export interface PlainBackupFile {
-  app: 'spese-pwa'
+  app: 'brokewall-pwa' | 'spese-pwa'
   version: 1
   exportedAt: string
   encrypted: false
@@ -24,7 +24,7 @@ export function buildPlainBackupJson(
   chartType: ChartType,
 ): string {
   const file: PlainBackupFile = {
-    app: 'spese-pwa',
+    app: 'brokewall-pwa',
     version: 1,
     exportedAt: new Date().toISOString(),
     encrypted: false,
@@ -43,7 +43,7 @@ export async function buildEncryptedBackupJson(
     throw new Error('Usa almeno 4 caratteri per la password del backup.')
   }
   const inner: PlainBackupFile = {
-    app: 'spese-pwa',
+    app: 'brokewall-pwa',
     version: 1,
     exportedAt: new Date().toISOString(),
     encrypted: false,
@@ -74,7 +74,11 @@ export function parseBackupFileText(text: string): ParsedBackupFile {
     }
   }
 
-  if (obj.app === 'spese-pwa' && obj.data && typeof obj.data === 'object') {
+  if (
+    (obj.app === 'brokewall-pwa' || obj.app === 'spese-pwa') &&
+    obj.data &&
+    typeof obj.data === 'object'
+  ) {
     const data = obj.data as Record<string, unknown>
     if (
       Array.isArray(data.categories) &&
@@ -104,7 +108,7 @@ export function parseBackupFileText(text: string): ParsedBackupFile {
     }
   }
 
-  throw new Error('Questo file non sembra un backup di Spese & Entrate.')
+  throw new Error('Questo file non sembra un backup di BrokeWall.')
 }
 
 export async function decryptBackupFile(
@@ -115,7 +119,10 @@ export async function decryptBackupFile(
     envelope,
     passphrase,
   )
-  if (inner?.app !== 'spese-pwa' || !inner.data) {
+  if (
+    (inner?.app !== 'brokewall-pwa' && inner?.app !== 'spese-pwa') ||
+    !inner.data
+  ) {
     throw new Error('Contenuto del backup non valido.')
   }
   return inner

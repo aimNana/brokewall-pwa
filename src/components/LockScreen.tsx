@@ -33,7 +33,13 @@ export function LockScreen() {
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#45b398]/15 text-[#6bd9be] ring-1 ring-[#45b398]/30">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="text-xl font-bold text-white">Archivio protetto</h1>
+          <div className="mb-1 text-lg font-extrabold tracking-tight text-white">
+            BrokeWall
+          </div>
+          <div className="mb-3 text-[11px] font-medium text-[#6bd9be]">
+            Another BROKE in the WALLet
+          </div>
+          <h1 className="text-base font-bold text-white">Archivio protetto</h1>
           <p className="mt-1 text-xs text-slate-400">
             Inserisci il PIN o la password per decifrare i tuoi dati locali
             (AES-256).

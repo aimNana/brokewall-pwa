@@ -116,10 +116,14 @@ describe('Cifratura AES-256 (VaultSession) e Backup', () => {
       await db2.delete()
     }
 
-    // Anche il backup in chiaro viene riconosciuto e validato
+    // Anche il backup in chiaro (sia nuovo brokewall-pwa sia legacy spese-pwa) viene riconosciuto
     const plainJson = buildPlainBackupJson(session.getUnlockedData(), 'horizontalBar')
     const parsedPlain = parseBackupFileText(plainJson)
     expect(parsedPlain.encrypted).toBe(false)
+
+    const legacyJson = plainJson.replace('"brokewall-pwa"', '"spese-pwa"')
+    const parsedLegacy = parseBackupFileText(legacyJson)
+    expect(parsedLegacy.encrypted).toBe(false)
   })
 
   it('gestisce correttamente il promemoria mensile di backup', () => {

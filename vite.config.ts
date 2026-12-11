@@ -12,9 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Spese & Entrate Personali',
-        short_name: 'Spese',
-        description: 'Gestione privata delle tue spese ed entrate, 100% offline e cifrata in locale.',
+        name: 'BrokeWall',
+        short_name: 'BrokeWall',
+        description:
+          'Another BROKE in the WALLet — Gestione privata di spese, entrate, budget e risparmi, 100% offline e cifrata in locale.',
         lang: 'it',
         start_url: './',
         scope: './',
