@@ -7,9 +7,9 @@
   </p>
   <p>
     <a href="https://aimnana.github.io/brokewall-pwa/">
-      <img src="https://img.shields.io/badge/Open_PWA-GitHub_Pages-45b398?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open PWA on GitHub Pages" />
+      <img src="https://img.shields.io/badge/Open_PWA-GitHub_Pages-c2410c?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open PWA on GitHub Pages" />
     </a>
-    <img src="https://img.shields.io/badge/Offline_First-IndexedDB-0ea5e9?style=for-the-badge" alt="Offline-First IndexedDB" />
+    <img src="https://img.shields.io/badge/Offline_First-IndexedDB-f59e0b?style=for-the-badge" alt="Offline-First IndexedDB" />
     <img src="https://img.shields.io/badge/Encryption-AES--GCM_256-8b5cf6?style=for-the-badge" alt="AES-GCM 256 Encryption" />
     <img src="https://img.shields.io/badge/UI-Italiano-059669?style=for-the-badge" alt="UI in Italian" />
   </p>
@@ -61,7 +61,7 @@ All financial data stays strictly on your own device in **IndexedDB** (with opti
 
 | Area | What it does |
 | :--- | :--- |
-| **Dashboard &amp; Period Drill-Down** | Key figures upfront (**Spent**, **Income**, **Balance**, and **Savings %**), switchable **Doughnut** or **Horizontal Bar** chart, drill-down from macrocategory → subcategory → individual transactions, and instant navigation across **Week** (Monday start), **Month**, **Year**, or **Custom Date Range**. |
+| **Dashboard &amp; Dual Theme** | Key figures upfront (**Spent**, **Income**, **Balance**, and **Savings %**), **Terracotta &amp; Oro** (dark) and **Crema Chiara** (light/auto) themes, switchable **Doughnut** or **Horizontal Bar** chart, drill-down from macrocategory → subcategory → individual transactions, and instant navigation across **Week** (Monday start), **Month**, **Year**, or **Custom Date Range**. |
 | **Fast Manual Entry (`+`)** | Add expenses or income in seconds — supports inline name + amount parsing (e.g. `Just Eat - 15`), today's date by default, automatic rule suggestions, and quick equal expense splitting (`÷ 2`, `÷ 3`, `÷ 4`). |
 | **Statement Import (CSV, Excel, PDF)** | **100% client-side** import of Italian-formatted CSV (`;`, `1.234,56`, `DD/MM/YYYY`, `Windows-1252`/`UTF-8`), `.xlsx`/`.xls` workbooks, and text-based bank PDFs (including two-column Debit/Credit layouts with `esercente` detail lines). Includes auto-detected visual column mapping, saved account/card profiles, deduplication, and 1-tap import undo. |
 | **Smart Rules &amp; Triage Queue** | Case-insensitive keyword rules strip noisy bank codes and numbers automatically, with reorderable priorities and retroactive matching. Unrecognized rows land in **Da categorizzare**, where similar descriptions within a `10 €` spread are visually grouped together and expandable individually. |
