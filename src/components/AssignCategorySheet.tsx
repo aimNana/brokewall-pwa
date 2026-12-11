@@ -202,7 +202,7 @@ export function AssignCategorySheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 shadow-2xl sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">
@@ -258,7 +258,7 @@ export function AssignCategorySheet({
                     )
                     setNewCatName('')
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-[11px] font-medium text-[#52c4a8]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-[11px] font-medium text-[#fbbf24]"
                 >
                   <FolderPlus className="h-3.5 w-3.5" />
                   Nuova macro
@@ -283,8 +283,8 @@ export function AssignCategorySheet({
             </div>
 
             {creatingCatMode !== 'none' && (
-              <div className="space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-3">
-                <div className="text-[11px] font-medium text-[#52c4a8]">
+              <div className="space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-3">
+                <div className="text-[11px] font-medium text-[#fbbf24]">
                   {creatingCatMode === 'macro'
                     ? 'Nuova macrocategoria al volo'
                     : 'Nuova sottocategoria al volo'}
@@ -293,7 +293,7 @@ export function AssignCategorySheet({
                   <select
                     value={newCatParentId || selectedCatId || macros[0]?.id || ''}
                     onChange={(e) => setNewCatParentId(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-white/10 bg-[#261a17] px-2.5 py-2 text-xs text-white"
                   >
                     {macros.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -308,12 +308,12 @@ export function AssignCategorySheet({
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
                     placeholder="Nome..."
-                    className="flex-1 rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                    className="flex-1 rounded-lg border border-white/10 bg-[#261a17] px-2.5 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => void handleCreateCategoryInline()}
-                    className="rounded-lg bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                    className="rounded-lg bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
                   >
                     Crea
                   </button>
@@ -349,8 +349,8 @@ export function AssignCategorySheet({
                     }}
                     className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition ${
                       selected
-                        ? 'bg-white/15 text-white ring-1 ring-[#45b398]'
-                        : 'bg-[#0d1311] text-slate-300 hover:bg-white/10'
+                        ? 'bg-white/15 text-white ring-1 ring-[#f59e0b]'
+                        : 'bg-[#1b1210] text-slate-300 hover:bg-white/10'
                     }`}
                   >
                     <span
@@ -364,7 +364,7 @@ export function AssignCategorySheet({
             </div>
 
             {selectedMacroSubs.length > 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-3">
+              <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-3">
                 <div className="mb-2 text-[11px] text-slate-400">
                   Sottocategoria (opzionale):
                 </div>
@@ -380,7 +380,7 @@ export function AssignCategorySheet({
                         }
                         className={`rounded-full px-3 py-1.5 text-xs transition ${
                           selected
-                            ? 'bg-[#45b398]/25 text-[#7de4ca] ring-1 ring-[#45b398]'
+                            ? 'bg-[#f59e0b]/25 text-[#fcd34d] ring-1 ring-[#f59e0b]'
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
@@ -396,7 +396,7 @@ export function AssignCategorySheet({
               type="button"
               disabled={saving || !selectedCatId}
               onClick={() => void handleAssignOnly()}
-              className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] shadow-lg transition hover:bg-[#52c4a8] disabled:opacity-40"
+              className="w-full rounded-2xl bg-[#f59e0b] py-3.5 text-sm font-bold text-[#1b1210] shadow-lg transition hover:bg-[#fbbf24] disabled:opacity-40"
             >
               Conferma categoria
             </button>
@@ -426,7 +426,7 @@ export function AssignCategorySheet({
                 value={rulePattern}
                 onChange={(e) => setRulePattern(e.target.value)}
                 placeholder="Es. ntflx o netflix"
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3.5 py-3 text-sm text-white focus:border-[#45b398] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3.5 py-3 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
               />
               {firstTx?.originalDescription && (
                 <p className="mt-1 truncate text-[11px] text-slate-500">
@@ -435,18 +435,18 @@ export function AssignCategorySheet({
               )}
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#0d1311]/70 p-3 text-xs text-slate-200">
+            <label className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#1b1210]/70 p-3 text-xs text-slate-200">
               <input
                 type="checkbox"
                 checked={applyRetroactive}
                 onChange={(e) => setApplyRetroactive(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#45b398]"
+                className="mt-0.5 h-4 w-4 accent-[#f59e0b]"
               />
               <span>
                 Applica subito anche ai movimenti ancora in &ldquo;Da
                 categorizzare&rdquo; che combaciano
                 {matchingUncategorizedCount > 0 && (
-                  <strong className="ml-1 text-[#6bd9be]">
+                  <strong className="ml-1 text-[#fcd34d]">
                     ({matchingUncategorizedCount} trovat
                     {matchingUncategorizedCount === 1 ? 'o' : 'i'})
                   </strong>
@@ -459,7 +459,7 @@ export function AssignCategorySheet({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveRule()}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] hover:bg-[#52c4a8] disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#f59e0b] py-3.5 text-sm font-bold text-[#1b1210] hover:bg-[#fbbf24] disabled:opacity-50"
               >
                 <Sparkles className="h-4 w-4" />
                 Salva regola

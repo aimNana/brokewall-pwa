@@ -22,10 +22,10 @@ export function ReimbursementModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 shadow-2xl sm:rounded-3xl">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Scissors className="h-5 w-5 text-[#52c4a8]" />
+            <Scissors className="h-5 w-5 text-[#fbbf24]" />
             <div>
               <h2 className="text-base font-bold text-white">
                 Possibili rimborsi di spese divise
@@ -46,7 +46,7 @@ export function ReimbursementModal({
         </div>
 
         {suggestions.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-6 text-center text-xs text-slate-400">
+          <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-6 text-center text-xs text-slate-400">
             Nessun altro possibile rimborso da verificare.
           </div>
         ) : (
@@ -54,7 +54,7 @@ export function ReimbursementModal({
             {suggestions.map((s) => (
               <div
                 key={s.id}
-                className="space-y-2.5 rounded-2xl border border-white/10 bg-[#0d1311]/80 p-3.5"
+                className="space-y-2.5 rounded-2xl border border-white/10 bg-[#1b1210]/80 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-base font-bold text-emerald-300 tabular-nums">
@@ -74,7 +74,7 @@ export function ReimbursementModal({
                       ({formatShortItalianDate(s.incomeTx.date)})
                     </span>
                   </div>
-                  <div className="truncate text-[#6bd9be]">
+                  <div className="truncate text-[#fcd34d]">
                     Spesa divisa collegabile: {s.expenseTx.customName} (rimb.
                     atteso{' '}
                     {formatCurrencyCents(s.expenseTx.reimbursedCents ?? 0)})
@@ -87,7 +87,7 @@ export function ReimbursementModal({
                     onClick={() =>
                       void markTransactionsIgnored(db, [s.incomeTx.id])
                     }
-                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#45b398] py-2 text-xs font-bold text-[#071612]"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#f59e0b] py-2 text-xs font-bold text-[#1b1210]"
                   >
                     <Check className="h-3.5 w-3.5" />
                     Sì, è un rimborso

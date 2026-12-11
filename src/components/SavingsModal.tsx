@@ -88,10 +88,10 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 shadow-2xl sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#45b398]/20 text-[#6bd9be]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#f59e0b]/20 text-[#fcd34d]">
               <PiggyBank className="h-5 w-5" />
             </div>
             <div>
@@ -112,13 +112,13 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
         </div>
 
         {/* Saldo attuale */}
-        <div className="mb-4 rounded-2xl border border-[#45b398]/30 bg-[#0d1311] p-4 text-center">
+        <div className="mb-4 rounded-2xl border border-[#f59e0b]/30 bg-[#1b1210] p-4 text-center">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Totale risparmi
           </div>
           <div
             className={`mt-1 text-3xl font-extrabold tabular-nums ${
-              balanceCents >= 0 ? 'text-[#6bd9be]' : 'text-rose-300'
+              balanceCents >= 0 ? 'text-[#fcd34d]' : 'text-rose-300'
             }`}
           >
             {formatCurrencyCents(balanceCents)}
@@ -127,7 +127,7 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
 
         {/* Selettore azione */}
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#0d1311] p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#1b1210] p-1">
             <button
               type="button"
               onClick={() => {
@@ -166,7 +166,7 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
               }}
               className={`inline-flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold transition ${
                 mode === 'set'
-                  ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                  ? 'bg-[#f59e0b]/25 text-[#fcd34d]'
                   : 'text-slate-400'
               }`}
             >
@@ -192,7 +192,7 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 placeholder={mode === 'set' ? 'Es. 5.200,00' : 'Es. 250,00'}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
               />
             </div>
 
@@ -204,7 +204,7 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
                 type="date"
                 value={dateInput}
                 onChange={(e) => setDateInput(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm text-white focus:border-[#45b398] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
               />
             </div>
           </div>
@@ -220,13 +220,13 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
                   ? 'Nota opzionale (es. Emergenza / Viaggio)...'
                   : 'Nota opzionale (es. Saldo reale conto)...'
             }
-            className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
           />
 
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-2xl bg-[#45b398] py-3 text-sm font-bold text-[#071612] hover:bg-[#52c4a8] disabled:opacity-50"
+            className="w-full rounded-2xl bg-[#f59e0b] py-3 text-sm font-bold text-[#1b1210] hover:bg-[#fbbf24] disabled:opacity-50"
           >
             {saving
               ? 'Salvataggio...'
@@ -244,12 +244,12 @@ export function SavingsModal({ isOpen, entries, onClose }: SavingsModalProps) {
             Storico movimenti risparmi ({sortedEntries.length})
           </div>
           {sortedEntries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 bg-[#0d1311]/50 p-4 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-dashed border-white/10 bg-[#1b1210]/50 p-4 text-center text-xs text-slate-400">
               Nessuna voce ancora: imposta il tuo saldo attuale o aggiungi il primo
               versamento.
             </div>
           ) : (
-            <div className="divide-y divide-white/5 rounded-2xl border border-white/10 bg-[#0d1311]/70">
+            <div className="divide-y divide-white/5 rounded-2xl border border-white/10 bg-[#1b1210]/70">
               {sortedEntries.map((entry) => {
                 const isPositive = entry.deltaCents >= 0
                 return (

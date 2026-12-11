@@ -33,12 +33,12 @@ export function InstallAppButton({ compact = false }: InstallAppButtonProps) {
       <button
         type="button"
         onClick={() => void handleClick()}
-        className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-[#45b398]/40 bg-[#45b398]/15 px-4 text-left transition hover:bg-[#45b398]/25 ${
+        className={`flex w-full items-center justify-between gap-2 rounded-2xl border border-[#f59e0b]/40 bg-[#f59e0b]/15 px-4 text-left transition hover:bg-[#f59e0b]/25 ${
           compact ? 'py-2.5' : 'py-3'
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#45b398] text-[#071612]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#f59e0b] text-[#1b1210]">
             <Smartphone className="h-4 w-4" />
           </div>
           <div>
@@ -55,7 +55,7 @@ export function InstallAppButton({ compact = false }: InstallAppButtonProps) {
         <span
           className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ${
             canNativeInstall
-              ? 'bg-[#45b398] text-[#071612]'
+              ? 'bg-[#f59e0b] text-[#1b1210]'
               : 'bg-white/10 text-slate-200'
           }`}
         >

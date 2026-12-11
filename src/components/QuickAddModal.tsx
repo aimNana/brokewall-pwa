@@ -227,7 +227,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 shadow-2xl sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">Nuovo movimento</h2>
@@ -266,7 +266,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
           className="space-y-3.5"
         >
           {/* Tipo Entrata / Uscita */}
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#0d1311] p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#1b1210] p-1">
             <button
               type="button"
               onClick={() => handleChangeType('expense')}
@@ -302,10 +302,10 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Es. Just Eat o Just Eat - 15"
-              className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3.5 py-3 text-base text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3.5 py-3 text-base text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
             />
             {parsedQuick && parsedQuick.amountCents !== null && (
-              <p className="mt-1 text-xs text-[#52c4a8]">
+              <p className="mt-1 text-xs text-[#fbbf24]">
                 Riconosciuto al volo: <strong>{parsedQuick.name}</strong> ·{' '}
                 <strong>{formatCurrencyCents(parsedQuick.amountCents)}</strong>
               </p>
@@ -338,7 +338,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                     ? formatCurrencyCents(parsedQuick.amountCents)
                     : '0,00'
                 }
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3.5 py-3 text-base text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3.5 py-3 text-base text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
               />
             </div>
 
@@ -350,13 +350,13 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-3 text-sm text-white focus:border-[#45b398] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-3 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Categoria & Sottocategoria */}
-          <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-3">
+          <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-medium text-slate-300">
                 Categoria{' '}
@@ -364,7 +364,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                   <button
                     type="button"
                     onClick={() => setManualOverride(false)}
-                    className="ml-1 text-[11px] text-[#52c4a8] underline"
+                    className="ml-1 text-[11px] text-[#fbbf24] underline"
                   >
                     Usa proposta regola
                   </button>
@@ -381,7 +381,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                     )
                     setNewCatName('')
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-[11px] font-medium text-[#52c4a8] hover:bg-white/10"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-[11px] font-medium text-[#fbbf24] hover:bg-white/10"
                 >
                   <FolderPlus className="h-3.5 w-3.5" />
                   Nuova macro
@@ -406,8 +406,8 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
             </div>
 
             {creatingCatMode !== 'none' && (
-              <div className="mb-3 space-y-2 rounded-xl border border-[#45b398]/30 bg-[#151e1b] p-2.5">
-                <div className="text-[11px] font-medium text-[#52c4a8]">
+              <div className="mb-3 space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#261a17] p-2.5">
+                <div className="text-[11px] font-medium text-[#fbbf24]">
                   {creatingCatMode === 'macro'
                     ? `Nuova macrocategoria (${effectiveType === 'expense' ? 'Uscite' : 'Entrate'})`
                     : 'Nuova sottocategoria al volo'}
@@ -416,7 +416,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                   <select
                     value={newCatParentId || activeCategoryId || macros[0]?.id || ''}
                     onChange={(e) => setNewCatParentId(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-2 text-xs text-white"
                   >
                     {macros.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -431,12 +431,12 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
                     placeholder="Nome..."
-                    className="flex-1 rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                    className="flex-1 rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleCreateCategoryInline}
-                    className="rounded-lg bg-[#45b398] px-3 py-2 text-xs font-semibold text-[#071612]"
+                    className="rounded-lg bg-[#f59e0b] px-3 py-2 text-xs font-semibold text-[#1b1210]"
                   >
                     Crea
                   </button>
@@ -527,7 +527,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                         }}
                         className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
                           selected
-                            ? 'bg-[#45b398]/25 text-[#7de4ca] ring-1 ring-[#45b398]'
+                            ? 'bg-[#f59e0b]/25 text-[#fcd34d] ring-1 ring-[#f59e0b]'
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
@@ -546,22 +546,22 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Nota (opzionale)"
-            className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
           />
 
           {/* Opzione rapida spesa divisa / rimborso */}
           {effectiveType === 'expense' && (
-            <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-2.5">
+            <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-2.5">
               <button
                 type="button"
                 onClick={() => setShowSplitBox((v) => !v)}
                 className="flex w-full items-center justify-between text-xs font-medium text-slate-300"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Scissors className="h-3.5 w-3.5 text-[#52c4a8]" />
+                  <Scissors className="h-3.5 w-3.5 text-[#fbbf24]" />
                   Qualcuno ti ridà una parte? (Dividi)
                 </span>
-                <span className="text-[11px] text-[#52c4a8]">
+                <span className="text-[11px] text-[#fbbf24]">
                   {showSplitBox ? 'Nascondi' : 'Apri'}
                 </span>
               </button>
@@ -617,12 +617,12 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                         value={reimbursedInput}
                         onChange={(e) => setReimbursedInput(e.target.value)}
                         placeholder="Quota che ti ridanno (€)"
-                        className="flex-1 rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                        className="flex-1 rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                       />
                       {liveTotal > 0 && (
                         <span className="shrink-0 text-[11px] text-slate-300 tabular-nums">
                           Tua quota:{' '}
-                          <strong className="text-[#6bd9be]">
+                          <strong className="text-[#fcd34d]">
                             {formatCurrencyCents(net)}
                           </strong>
                         </span>
@@ -639,7 +639,7 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] shadow-lg transition hover:bg-[#52c4a8] disabled:opacity-50"
+              className="w-full rounded-2xl bg-[#f59e0b] py-3.5 text-sm font-bold text-[#1b1210] shadow-lg transition hover:bg-[#fbbf24] disabled:opacity-50"
             >
               Salva e aggiungi un altro
             </button>

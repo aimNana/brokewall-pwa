@@ -101,13 +101,13 @@ export function CategoriesManager() {
   return (
     <div className="space-y-4">
       {/* Switch Uscite / Entrate */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#151e1b] p-1 border border-white/10">
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#261a17] p-1 border border-white/10">
         <button
           type="button"
           onClick={() => setKind('expense')}
           className={`rounded-xl py-2.5 text-sm font-semibold transition ${
             kind === 'expense'
-              ? 'bg-[#45b398]/20 text-[#7de4ca] ring-1 ring-[#45b398]/40'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d] ring-1 ring-[#f59e0b]/40'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -118,7 +118,7 @@ export function CategoriesManager() {
           onClick={() => setKind('income')}
           className={`rounded-xl py-2.5 text-sm font-semibold transition ${
             kind === 'income'
-              ? 'bg-[#45b398]/20 text-[#7de4ca] ring-1 ring-[#45b398]/40'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d] ring-1 ring-[#f59e0b]/40'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -135,7 +135,7 @@ export function CategoriesManager() {
       {/* Crea nuova macrocategoria */}
       <form
         onSubmit={(e) => void handleAddMacro(e)}
-        className="rounded-2xl border border-white/10 bg-[#151e1b] p-3.5 space-y-3"
+        className="rounded-2xl border border-white/10 bg-[#261a17] p-3.5 space-y-3"
       >
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Nuova macrocategoria ({kind === 'expense' ? 'Uscite' : 'Entrate'})
@@ -146,11 +146,11 @@ export function CategoriesManager() {
             value={newMacroName}
             onChange={(e) => setNewMacroName(e.target.value)}
             placeholder="Es. Trasporti, Casa, Extra..."
-            className="flex-1 rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+            className="flex-1 rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#45b398] px-4 py-2.5 text-sm font-bold text-[#071612] hover:bg-[#52c4a8]"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b] px-4 py-2.5 text-sm font-bold text-[#1b1210] hover:bg-[#fbbf24]"
           >
             <Plus className="h-4 w-4" />
             Crea
@@ -177,15 +177,15 @@ export function CategoriesManager() {
 
       {/* Modale inline sposta sottocategoria */}
       {movingSub && (
-        <div className="rounded-2xl border border-[#45b398]/40 bg-[#182420] p-3.5 space-y-2.5">
-          <div className="text-xs font-semibold text-[#7de4ca]">
+        <div className="rounded-2xl border border-[#f59e0b]/40 bg-[#31201b] p-3.5 space-y-2.5">
+          <div className="text-xs font-semibold text-[#fcd34d]">
             Sposta &ldquo;{movingSub.name}&rdquo; in un&rsquo;altra macrocategoria:
           </div>
           <div className="flex gap-2">
             <select
               value={moveTargetId}
               onChange={(e) => setMoveTargetId(e.target.value)}
-              className="flex-1 rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-sm text-white"
+              className="flex-1 rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2 text-sm text-white"
             >
               {macros
                 .filter((m) => m.id !== movingSub.parentId)
@@ -198,7 +198,7 @@ export function CategoriesManager() {
             <button
               type="button"
               onClick={() => void handleConfirmMove()}
-              className="rounded-xl bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+              className="rounded-xl bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
             >
               Sposta
             </button>
@@ -222,7 +222,7 @@ export function CategoriesManager() {
           return (
             <div
               key={macro.id}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]"
+              className="overflow-hidden rounded-2xl border border-white/10 bg-[#261a17]"
             >
               <div className="flex items-center justify-between gap-2 p-3.5">
                 <button
@@ -249,7 +249,7 @@ export function CategoriesManager() {
                         if (e.key === 'Enter') void handleSaveRename(macro.id)
                       }}
                       autoFocus
-                      className="w-full rounded-lg border border-[#45b398] bg-[#0d1311] px-2 py-1 text-sm text-white focus:outline-none"
+                      className="w-full rounded-lg border border-[#f59e0b] bg-[#1b1210] px-2 py-1 text-sm text-white focus:outline-none"
                     />
                   ) : (
                     <div className="min-w-0">
@@ -268,7 +268,7 @@ export function CategoriesManager() {
                     <button
                       type="button"
                       onClick={() => void handleSaveRename(macro.id)}
-                      className="rounded-lg bg-[#45b398] px-2.5 py-1 text-xs font-bold text-[#071612]"
+                      className="rounded-lg bg-[#f59e0b] px-2.5 py-1 text-xs font-bold text-[#1b1210]"
                     >
                       OK
                     </button>
@@ -324,7 +324,7 @@ export function CategoriesManager() {
               </div>
 
               {colorPickerFor === macro.id && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-[#0d1311]/60 px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-[#1b1210]/60 px-3.5 py-2.5">
                   {CATEGORY_COLOR_PALETTE.map((c) => (
                     <button
                       key={c}
@@ -344,7 +344,7 @@ export function CategoriesManager() {
               )}
 
               {addingSubTo === macro.id && (
-                <div className="flex gap-2 border-t border-white/10 bg-[#0d1311]/60 px-3.5 py-2.5">
+                <div className="flex gap-2 border-t border-white/10 bg-[#1b1210]/60 px-3.5 py-2.5">
                   <input
                     type="text"
                     value={newSubName}
@@ -354,12 +354,12 @@ export function CategoriesManager() {
                     }}
                     placeholder={`Nuova sottocategoria in ${macro.name}...`}
                     autoFocus
-                    className="flex-1 rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                    className="flex-1 rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => void handleAddSub(macro.id)}
-                    className="rounded-xl bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                    className="rounded-xl bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
                   >
                     Aggiungi
                   </button>
@@ -367,7 +367,7 @@ export function CategoriesManager() {
               )}
 
               {expanded && subs.length > 0 && (
-                <div className="divide-y divide-white/5 border-t border-white/10 bg-[#0d1311]/40">
+                <div className="divide-y divide-white/5 border-t border-white/10 bg-[#1b1210]/40">
                   {subs.map((sub) => (
                     <div
                       key={sub.id}
@@ -382,7 +382,7 @@ export function CategoriesManager() {
                             if (e.key === 'Enter') void handleSaveRename(sub.id)
                           }}
                           autoFocus
-                          className="flex-1 rounded-lg border border-[#45b398] bg-[#0d1311] px-2 py-1 text-xs text-white focus:outline-none"
+                          className="flex-1 rounded-lg border border-[#f59e0b] bg-[#1b1210] px-2 py-1 text-xs text-white focus:outline-none"
                         />
                       ) : (
                         <span className="truncate text-sm text-slate-200">
@@ -395,7 +395,7 @@ export function CategoriesManager() {
                           <button
                             type="button"
                             onClick={() => void handleSaveRename(sub.id)}
-                            className="rounded-lg bg-[#45b398] px-2.5 py-1 text-xs font-bold text-[#071612]"
+                            className="rounded-lg bg-[#f59e0b] px-2.5 py-1 text-xs font-bold text-[#1b1210]"
                           >
                             OK
                           </button>

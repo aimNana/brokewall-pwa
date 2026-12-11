@@ -165,7 +165,7 @@ export function RulesManager() {
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#45b398] px-3.5 py-2 text-xs font-bold text-[#071612] hover:bg-[#52c4a8]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#f59e0b] px-3.5 py-2 text-xs font-bold text-[#1b1210] hover:bg-[#fbbf24]"
         >
           <Plus className="h-4 w-4" />
           Nuova regola
@@ -195,7 +195,7 @@ export function RulesManager() {
       {showNewForm && (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="space-y-3 rounded-2xl border border-[#45b398]/40 bg-[#151e1b] p-4"
+          className="space-y-3 rounded-2xl border border-[#f59e0b]/40 bg-[#261a17] p-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-white">
@@ -216,7 +216,7 @@ export function RulesManager() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0d1311] p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#1b1210] p-1">
             <button
               type="button"
               onClick={() => handleKindChange('expense')}
@@ -250,7 +250,7 @@ export function RulesManager() {
               value={formPattern}
               onChange={(e) => setFormPattern(e.target.value)}
               placeholder="Es. netflix, amazon prime, esselunga"
-              className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
             />
           </div>
 
@@ -265,7 +265,7 @@ export function RulesManager() {
                   setFormCatId(e.target.value)
                   setFormSubId(null)
                 }}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm text-white"
               >
                 {macrosForKind.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -282,7 +282,7 @@ export function RulesManager() {
               <select
                 value={formSubId ?? ''}
                 onChange={(e) => setFormSubId(e.target.value || null)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-3 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-3 py-2.5 text-sm text-white"
               >
                 <option value="">(Nessuna)</option>
                 {subsForSelectedCat.map((s) => (
@@ -300,12 +300,12 @@ export function RulesManager() {
                 type="checkbox"
                 checked={applyRetroactive}
                 onChange={(e) => setApplyRetroactive(e.target.checked)}
-                className="h-4 w-4 accent-[#45b398]"
+                className="h-4 w-4 accent-[#f59e0b]"
               />
               <span>
                 Applica subito ai movimenti in &ldquo;Da categorizzare&rdquo;
                 {previewMatchCount > 0 && (
-                  <strong className="ml-1 text-[#6bd9be]">
+                  <strong className="ml-1 text-[#fcd34d]">
                     ({previewMatchCount} combaciano)
                   </strong>
                 )}
@@ -315,7 +315,7 @@ export function RulesManager() {
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-[#45b398] py-2.5 text-sm font-bold text-[#071612]"
+            className="w-full rounded-xl bg-[#f59e0b] py-2.5 text-sm font-bold text-[#1b1210]"
           >
             {editingRuleId ? 'Salva modifiche' : 'Salva regola'}
           </button>
@@ -331,7 +331,7 @@ export function RulesManager() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cerca regola o categoria..."
-            className="w-full rounded-xl border border-white/10 bg-[#151e1b] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-[#261a17] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
           />
         </div>
 
@@ -344,7 +344,7 @@ export function RulesManager() {
                 onClick={() => setKindFilter(k)}
                 className={`rounded-full px-3 py-1 font-medium ${
                   kindFilter === k
-                    ? 'bg-[#45b398]/20 text-[#7de4ca]'
+                    ? 'bg-[#f59e0b]/20 text-[#fcd34d]'
                     : 'bg-white/5 text-slate-400'
                 }`}
               >
@@ -366,7 +366,7 @@ export function RulesManager() {
       )}
 
       {/* Elenco regole */}
-      <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]">
+      <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#261a17]">
         {filteredRules.map((rule, idx) => {
           const macro = byId.get(rule.categoryId)
           const sub = rule.subcategoryId ? byId.get(rule.subcategoryId) : null

@@ -35,9 +35,9 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
   }
 
   return (
-    <div className="space-y-2 rounded-2xl border border-white/10 bg-[#151e1b] p-2.5">
+    <div className="space-y-2 rounded-2xl border border-white/10 bg-[#261a17] p-2.5">
       {/* Switch modalità */}
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#0d1311] p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#1b1210] p-1">
         {MODE_LABELS.map((item) => (
           <button
             key={item.mode}
@@ -45,7 +45,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
             onClick={() => handleModeChange(item.mode)}
             className={`rounded-lg py-1.5 text-xs font-semibold transition ${
               value.mode === item.mode
-                ? 'bg-[#45b398]/25 text-[#7de4ca] ring-1 ring-[#45b398]/40'
+                ? 'bg-[#f59e0b]/25 text-[#fcd34d] ring-1 ring-[#f59e0b]/40'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -73,7 +73,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
             <button
               type="button"
               onClick={() => onChange({ ...value, anchorDate: today })}
-              className="mt-0.5 text-[11px] font-medium text-[#52c4a8] hover:underline"
+              className="mt-0.5 text-[11px] font-medium text-[#fbbf24] hover:underline"
             >
               Torna a oggi
             </button>
@@ -104,7 +104,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
               onChange={(e) =>
                 onChange({ ...value, customStart: e.target.value })
               }
-              className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-2.5 py-1.5 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
             />
           </div>
           <div>
@@ -118,7 +118,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
               onChange={(e) =>
                 onChange({ ...value, customEnd: e.target.value })
               }
-              className="w-full rounded-xl border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#1b1210] px-2.5 py-1.5 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
             />
           </div>
         </div>

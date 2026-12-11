@@ -695,8 +695,8 @@ export function ImportStatementView({
       {/* STEP 1: UPLOAD */}
       {step === 'upload' && (
         <div className="space-y-4">
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#45b398]/40 bg-[#151e1b] p-7 text-center transition hover:border-[#45b398] hover:bg-[#192521]">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#45b398]/15 text-[#6bd9be]">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#f59e0b]/40 bg-[#261a17] p-7 text-center transition hover:border-[#f59e0b] hover:bg-[#31201b]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f59e0b]/15 text-[#fcd34d]">
               <Upload className="h-6 w-6" />
             </div>
             <div>
@@ -719,9 +719,9 @@ export function ImportStatementView({
             />
           </label>
 
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4 space-y-2.5 text-xs text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-[#261a17] p-4 space-y-2.5 text-xs text-slate-300">
             <div className="flex items-center gap-2 font-semibold text-white">
-              <FileSpreadsheet className="h-4 w-4 text-[#52c4a8]" />
+              <FileSpreadsheet className="h-4 w-4 text-[#fbbf24]" />
               <span>Privacy &amp; formati italiani</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
@@ -732,13 +732,13 @@ export function ImportStatementView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4 space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-[#261a17] p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <FileText className="h-4 w-4 text-amber-300" />
               <span>File di esempio per provare entrambi i profili</span>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="space-y-1.5 rounded-xl bg-[#0d1311]/70 p-2.5">
+              <div className="space-y-1.5 rounded-xl bg-[#1b1210]/70 p-2.5">
                 <div className="text-[11px] font-semibold text-slate-200">
                   1. Conto Bancario (Dare / Avere)
                 </div>
@@ -751,7 +751,7 @@ export function ImportStatementView({
                         SAMPLE_BANK_SPLIT_CSV,
                       )
                     }
-                    className="flex-1 rounded-lg bg-[#45b398] px-2.5 py-2 text-[11px] font-bold text-[#071612] hover:bg-[#52c4a8]"
+                    className="flex-1 rounded-lg bg-[#f59e0b] px-2.5 py-2 text-[11px] font-bold text-[#1b1210] hover:bg-[#fbbf24]"
                   >
                     Carica ora
                   </button>
@@ -772,7 +772,7 @@ export function ImportStatementView({
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-xl bg-[#0d1311]/70 p-2.5">
+              <div className="space-y-1.5 rounded-xl bg-[#1b1210]/70 p-2.5">
                 <div className="text-[11px] font-semibold text-slate-200">
                   2. Carta Prepagata (Importo +/-)
                 </div>
@@ -785,7 +785,7 @@ export function ImportStatementView({
                         SAMPLE_PREPAID_CSV,
                       )
                     }
-                    className="flex-1 rounded-lg bg-[#45b398] px-2.5 py-2 text-[11px] font-bold text-[#071612] hover:bg-[#52c4a8]"
+                    className="flex-1 rounded-lg bg-[#f59e0b] px-2.5 py-2 text-[11px] font-bold text-[#1b1210] hover:bg-[#fbbf24]"
                   >
                     Carica ora
                   </button>
@@ -810,9 +810,9 @@ export function ImportStatementView({
 
           {/* Ultime importazioni con Annulla import */}
           {importBatches.length > 0 && (
-            <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4 space-y-2.5">
+            <div className="rounded-2xl border border-white/10 bg-[#261a17] p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <History className="h-4 w-4 text-[#52c4a8]" />
+                <History className="h-4 w-4 text-[#fbbf24]" />
                 <span>Ultime importazioni</span>
               </div>
               {undoToast && (
@@ -820,7 +820,7 @@ export function ImportStatementView({
                   {undoToast}
                 </div>
               )}
-              <div className="divide-y divide-white/5 rounded-xl bg-[#0d1311]/70">
+              <div className="divide-y divide-white/5 rounded-xl bg-[#1b1210]/70">
                 {importBatches.slice(0, 8).map((batch) => (
                   <div
                     key={batch.id}
@@ -878,7 +878,7 @@ export function ImportStatementView({
                 setError(null)
                 setStep(previewRows.length > 0 ? 'preview' : 'upload')
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#52c4a8]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#fbbf24]"
             >
               <ArrowLeft className="h-4 w-4" />
               {previewRows.length > 0 ? 'Torna ai movimenti' : 'Cambia file'}
@@ -896,7 +896,7 @@ export function ImportStatementView({
           )}
 
           {/* Tabella visuale diretta del file: tocca il ruolo sopra ogni colonna */}
-          <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3.5 space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-bold text-white">
@@ -906,7 +906,7 @@ export function ImportStatementView({
                   Scegli cosa rappresenta ogni colonna qui sotto
                 </div>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0d1311] px-2.5 py-1.5 text-[11px] text-slate-300">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1b1210] px-2.5 py-1.5 text-[11px] text-slate-300">
                 <input
                   type="checkbox"
                   checked={skipRows >= 0}
@@ -920,14 +920,14 @@ export function ImportStatementView({
                       applySuggestedMappingForRow(rawData, -1, null)
                     }
                   }}
-                  className="accent-[#45b398]"
+                  className="accent-[#f59e0b]"
                 />
                 Ha riga titoli
               </label>
             </div>
 
             {skipRows >= 0 && rawData.rows.length > 2 && (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#1b1210]/70 px-3 py-2 text-[11px]">
                 <span className="text-slate-400">Riga titoli:</span>
                 <select
                   value={skipRows}
@@ -936,7 +936,7 @@ export function ImportStatementView({
                     setSkipRows(idx)
                     applySuggestedMappingForRow(rawData, idx, null)
                   }}
-                  className="max-w-[210px] rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-xs text-white"
+                  className="max-w-[210px] rounded-lg border border-white/10 bg-[#261a17] px-2 py-1 text-xs text-white"
                 >
                   {rawData.rows.slice(0, 15).map((r, idx) => (
                     <option key={idx} value={idx}>
@@ -987,17 +987,17 @@ export function ImportStatementView({
               }
 
               return (
-                <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0d1311]">
+                <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#1b1210]">
                   <table className="w-full border-collapse text-left text-[11px]">
                     <thead>
-                      <tr className="border-b border-white/10 bg-[#121a17]">
+                      <tr className="border-b border-white/10 bg-[#211613]">
                         {Array.from({ length: colCount }, (_, col) => {
                           const role = getRoleForCol(col)
                           const badgeClass =
                             role === 'date'
                               ? 'border-sky-400/50 bg-sky-500/20 text-sky-200'
                               : role === 'desc'
-                                ? 'border-[#45b398]/60 bg-[#45b398]/20 text-[#7de4ca]'
+                                ? 'border-[#f59e0b]/60 bg-[#f59e0b]/20 text-[#fcd34d]'
                                 : role === 'amount'
                                   ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
                                   : role === 'expense'
@@ -1088,7 +1088,7 @@ export function ImportStatementView({
 
             {/* Opzioni compatte: formato data e nome profilo */}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-[#1b1210]/70 px-3 py-2">
                 <span className="text-[11px] text-slate-400">Formato data</span>
                 <select
                   value={dateFormat}
@@ -1097,14 +1097,14 @@ export function ImportStatementView({
                       e.target.value as 'DD/MM/YYYY' | 'YYYY-MM-DD',
                     )
                   }
-                  className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-xs text-white"
+                  className="rounded-lg border border-white/10 bg-[#261a17] px-2 py-1 text-xs text-white"
                 >
                   <option value="DD/MM/YYYY">gg/mm/aaaa</option>
                   <option value="YYYY-MM-DD">aaaa-mm-gg</option>
                 </select>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-1.5">
+              <div className="flex items-center gap-2 rounded-xl bg-[#1b1210]/70 px-3 py-1.5">
                 <input
                   type="text"
                   value={profileName}
@@ -1133,7 +1133,7 @@ export function ImportStatementView({
                         }
                       }
                     }}
-                    className="max-w-[115px] rounded-lg border border-white/10 bg-[#151e1b] px-1.5 py-1 text-[11px] text-white"
+                    className="max-w-[115px] rounded-lg border border-white/10 bg-[#261a17] px-1.5 py-1 text-[11px] text-white"
                   >
                     {savedMappings.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -1166,7 +1166,7 @@ export function ImportStatementView({
               type="button"
               disabled={loading || liveMappingRows.length === 0}
               onClick={() => void handleBuildPreview()}
-              className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] hover:bg-[#52c4a8] disabled:opacity-40"
+              className="w-full rounded-2xl bg-[#f59e0b] py-3.5 text-sm font-bold text-[#1b1210] hover:bg-[#fbbf24] disabled:opacity-40"
             >
               Vedi anteprima ({liveMappingRows.length} movimenti)
             </button>
@@ -1196,7 +1196,7 @@ export function ImportStatementView({
                 <button
                   type="button"
                   onClick={() => setStep('mapping')}
-                  className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-white/15"
+                  className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-[#fcd34d] hover:bg-white/15"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   Colonne
@@ -1207,7 +1207,7 @@ export function ImportStatementView({
               type="button"
               onClick={() => void handleConfirmImport()}
               disabled={loading || stats.toImport === 0}
-              className="rounded-xl bg-[#45b398] px-4 py-2 text-xs font-bold text-[#071612] disabled:opacity-40"
+              className="rounded-xl bg-[#f59e0b] px-4 py-2 text-xs font-bold text-[#1b1210] disabled:opacity-40"
             >
               Importa {stats.toImport} movimenti
             </button>
@@ -1224,25 +1224,25 @@ export function ImportStatementView({
 
           {/* Contatori anteprima */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-[#151e1b] p-2.5">
+            <div className="rounded-xl border border-white/10 bg-[#261a17] p-2.5">
               <div className="text-[10px] text-slate-400">Nuovi</div>
-              <div className="text-base font-bold text-[#6bd9be]">
+              <div className="text-base font-bold text-[#fcd34d]">
                 {stats.toImport}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#151e1b] p-2.5">
+            <div className="rounded-xl border border-white/10 bg-[#261a17] p-2.5">
               <div className="text-[10px] text-slate-400">Duplicati saltati</div>
               <div className="text-base font-bold text-slate-300">
                 {stats.duplicates}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#151e1b] p-2.5">
+            <div className="rounded-xl border border-white/10 bg-[#261a17] p-2.5">
               <div className="text-[10px] text-slate-400">Da categorizzare</div>
               <div className="text-base font-bold text-amber-300">
                 {stats.uncategorized}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#151e1b] p-2.5">
+            <div className="rounded-xl border border-white/10 bg-[#261a17] p-2.5">
               <div className="text-[10px] text-slate-400">Da ignorare</div>
               <div className="text-base font-bold text-slate-400">
                 {stats.ignored}
@@ -1252,7 +1252,7 @@ export function ImportStatementView({
 
           {/* Avviso duplicati e giroconti */}
           {stats.duplicates > 0 && (
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-slate-300">
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-slate-300">
               <span>
                 <strong>{stats.duplicates}</strong> moviment
                 {stats.duplicates === 1 ? 'o già presente saltato' : 'i già presenti saltati'}
@@ -1260,7 +1260,7 @@ export function ImportStatementView({
               <button
                 type="button"
                 onClick={() => setShowDuplicates((v) => !v)}
-                className="font-medium text-[#52c4a8]"
+                className="font-medium text-[#fbbf24]"
               >
                 {showDuplicates ? 'Nascondi' : 'Mostra'}
               </button>
@@ -1299,7 +1299,7 @@ export function ImportStatementView({
                           .map((r) => r.tempId),
                   )
                 }
-                className="font-medium text-[#52c4a8]"
+                className="font-medium text-[#fbbf24]"
               >
                 {selectedIds.length > 0
                   ? 'Deseleziona tutti'
@@ -1356,10 +1356,10 @@ export function ImportStatementView({
                   key={row.tempId}
                   className={`rounded-2xl border p-3 ${
                     row.isDuplicate
-                      ? 'border-white/5 bg-[#121816] opacity-55'
+                      ? 'border-white/5 bg-[#211613] opacity-55'
                       : isSelected
-                        ? 'border-[#45b398] bg-[#182622]'
-                        : 'border-white/10 bg-[#151e1b]'
+                        ? 'border-[#f59e0b] bg-[#31201b]'
+                        : 'border-white/10 bg-[#261a17]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -1368,10 +1368,10 @@ export function ImportStatementView({
                         <button
                           type="button"
                           onClick={() => toggleSelect(row.tempId)}
-                          className="mt-0.5 text-slate-400 hover:text-[#52c4a8]"
+                          className="mt-0.5 text-slate-400 hover:text-[#fbbf24]"
                         >
                           {isSelected ? (
-                            <CheckSquare className="h-4 w-4 text-[#52c4a8]" />
+                            <CheckSquare className="h-4 w-4 text-[#fbbf24]" />
                           ) : (
                             <Square className="h-4 w-4" />
                           )}
@@ -1391,7 +1391,7 @@ export function ImportStatementView({
                             </span>
                           )}
                           {reimbMatch && (
-                            <span className="rounded bg-[#45b398]/20 px-1.5 py-0.5 text-[10px] text-[#7de4ca]">
+                            <span className="rounded bg-[#f59e0b]/20 px-1.5 py-0.5 text-[10px] text-[#fcd34d]">
                               Possibile rimborso di {reimbMatch.expense.customName}
                             </span>
                           )}
@@ -1406,7 +1406,7 @@ export function ImportStatementView({
                               customName: e.target.value,
                             }))
                           }
-                          className="mt-1 w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold text-white hover:border-white/10 focus:border-[#45b398] focus:bg-[#0d1311] focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold text-white hover:border-white/10 focus:border-[#f59e0b] focus:bg-[#1b1210] focus:outline-none"
                         />
                         <div className="truncate px-1 text-[11px] text-slate-500">
                           Originale: {row.originalDescription}
@@ -1516,7 +1516,7 @@ export function ImportStatementView({
                             }))
                           }
                           placeholder="Nota PayPal (es. cosa hai comprato)..."
-                          className="w-full rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+                          className="w-full rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
                         />
                       )}
                     </div>
@@ -1528,7 +1528,7 @@ export function ImportStatementView({
 
           {/* Barra azioni in blocco */}
           {selectedIds.length > 0 && (
-            <div className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center justify-between gap-2 rounded-2xl border border-[#45b398]/40 bg-[#14231e] p-3 shadow-2xl">
+            <div className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center justify-between gap-2 rounded-2xl border border-[#f59e0b]/40 bg-[#31201b] p-3 shadow-2xl">
               <span className="text-xs font-semibold text-white">
                 {selectedIds.length} selezionat
                 {selectedIds.length === 1 ? 'o' : 'i'}
@@ -1537,7 +1537,7 @@ export function ImportStatementView({
                 <button
                   type="button"
                   onClick={() => openCategoryPicker(selectedIds)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
                 >
                   <Tag className="h-3.5 w-3.5" />
                   Categoria
@@ -1563,7 +1563,7 @@ export function ImportStatementView({
 
       {/* STEP 4: COMPLETATO */}
       {step === 'done' && resultSummary && (
-        <div className="space-y-4 rounded-3xl border border-emerald-500/30 bg-[#151e1b] p-6 text-center">
+        <div className="space-y-4 rounded-3xl border border-emerald-500/30 bg-[#261a17] p-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
             <Check className="h-6 w-6" />
           </div>
@@ -1588,7 +1588,7 @@ export function ImportStatementView({
             <button
               type="button"
               onClick={() => onImportDone('home')}
-              className="rounded-2xl bg-[#45b398] py-3 text-sm font-bold text-[#071612]"
+              className="rounded-2xl bg-[#f59e0b] py-3 text-sm font-bold text-[#1b1210]"
             >
               Vai alla Home
             </button>
@@ -1607,7 +1607,7 @@ export function ImportStatementView({
               setRawData(null)
               setPreviewRows([])
             }}
-            className="text-xs text-[#52c4a8] hover:underline"
+            className="text-xs text-[#fbbf24] hover:underline"
           >
             Importa un altro file
           </button>
@@ -1617,7 +1617,7 @@ export function ImportStatementView({
       {/* MODALE CATEGORIA IN ANTEPRIMA */}
       {pickerTargetIds && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 sm:rounded-3xl">
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 sm:rounded-3xl">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-base font-bold text-white">
                 Scegli categoria ({pickerTargetIds.length})
@@ -1658,7 +1658,7 @@ export function ImportStatementView({
                         setNewCatName('')
                         setPickerError(null)
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#52c4a8] hover:bg-white/10"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#fbbf24] hover:bg-white/10"
                     >
                       <FolderPlus className="h-3.5 w-3.5" />
                       Nuova macro
@@ -1684,8 +1684,8 @@ export function ImportStatementView({
                 </div>
 
                 {creatingCatMode !== 'none' && (
-                  <div className="space-y-2 rounded-xl border border-[#45b398]/35 bg-[#0d1311] p-3">
-                    <div className="text-[11px] font-semibold text-[#52c4a8]">
+                  <div className="space-y-2 rounded-xl border border-[#f59e0b]/35 bg-[#1b1210] p-3">
+                    <div className="text-[11px] font-semibold text-[#fbbf24]">
                       {creatingCatMode === 'macro'
                         ? 'Nuova macrocategoria'
                         : 'Nuova sottocategoria'}
@@ -1699,7 +1699,7 @@ export function ImportStatementView({
                           ''
                         }
                         onChange={(e) => setNewCatParentId(e.target.value)}
-                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white"
+                        className="w-full rounded-lg border border-white/10 bg-[#261a17] px-2.5 py-2 text-xs text-white"
                       >
                         {pickerMacros.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -1718,12 +1718,12 @@ export function ImportStatementView({
                             ? 'Es. Fast Food, Salute...'
                             : "Es. McDonald's, Farmacia..."
                         }
-                        className="flex-1 rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                        className="flex-1 rounded-lg border border-white/10 bg-[#261a17] px-2.5 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => void handleCreateCategoryInPicker()}
-                        className="rounded-lg bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                        className="rounded-lg bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
                       >
                         Crea
                       </button>
@@ -1773,8 +1773,8 @@ export function ImportStatementView({
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
                         pickerCatId === m.id
-                          ? 'bg-white/15 text-white ring-1 ring-[#45b398]'
-                          : 'bg-[#0d1311] text-slate-300'
+                          ? 'bg-white/15 text-white ring-1 ring-[#f59e0b]'
+                          : 'bg-[#1b1210] text-slate-300'
                       }`}
                     >
                       <span
@@ -1787,7 +1787,7 @@ export function ImportStatementView({
                 </div>
 
                 {pickerCatId && (
-                  <div className="rounded-xl border border-white/10 bg-[#0d1311]/70 p-2.5 space-y-2">
+                  <div className="rounded-xl border border-white/10 bg-[#1b1210]/70 p-2.5 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-slate-400">
                         Sottocategoria (opzionale):
@@ -1800,7 +1800,7 @@ export function ImportStatementView({
                           setNewCatName('')
                           setPickerError(null)
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52c4a8] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#fbbf24] hover:underline"
                       >
                         <Plus className="h-3 w-3" />
                         Aggiungi sottocategoria
@@ -1817,7 +1817,7 @@ export function ImportStatementView({
                             }
                             className={`rounded-full px-2.5 py-1 text-xs ${
                               pickerSubId === s.id
-                                ? 'bg-[#45b398]/25 text-[#7de4ca] ring-1 ring-[#45b398]'
+                                ? 'bg-[#f59e0b]/25 text-[#fcd34d] ring-1 ring-[#f59e0b]'
                                 : 'bg-white/5 text-slate-300'
                             }`}
                           >
@@ -1834,13 +1834,13 @@ export function ImportStatementView({
                 )}
 
                 {pickerCatId && (
-                  <div className="rounded-xl border border-white/10 bg-[#0d1311]/60 p-2.5 space-y-2">
+                  <div className="rounded-xl border border-white/10 bg-[#1b1210]/60 p-2.5 space-y-2">
                     <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
                       <input
                         type="checkbox"
                         checked={saveRuleOnApply}
                         onChange={(e) => setSaveRuleOnApply(e.target.checked)}
-                        className="accent-[#45b398]"
+                        className="accent-[#f59e0b]"
                       />
                       <span>
                         Crea regola automatica e applica alle simili qui
@@ -1853,10 +1853,10 @@ export function ImportStatementView({
                           value={pickerRulePattern}
                           onChange={(e) => setPickerRulePattern(e.target.value)}
                           placeholder="Parola da riconoscere (es. mcdonald)"
-                          className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-2.5 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                          className="w-full rounded-lg border border-white/10 bg-[#261a17] px-2.5 py-1.5 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                         />
                         {matchingPreviewForRuleCount > 0 && (
-                          <div className="text-[11px] text-[#6bd9be]">
+                          <div className="text-[11px] text-[#fcd34d]">
                             Applicherà questa categoria anche ad altr
                             {matchingPreviewForRuleCount === 1 ? 'a' : 'e'}{' '}
                             <strong>{matchingPreviewForRuleCount}</strong> rig
@@ -1872,7 +1872,7 @@ export function ImportStatementView({
                 <button
                   type="button"
                   onClick={() => void handleApplyPicker()}
-                  className="w-full rounded-2xl bg-[#45b398] py-3 text-sm font-bold text-[#071612]"
+                  className="w-full rounded-2xl bg-[#f59e0b] py-3 text-sm font-bold text-[#1b1210]"
                 >
                   Applica
                 </button>

@@ -162,10 +162,10 @@ export function SplitTransactionSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs sm:items-center">
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#151e1b] p-5 pb-7 shadow-2xl sm:rounded-3xl">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#261a17] p-5 pb-7 shadow-2xl sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Scissors className="h-5 w-5 text-[#52c4a8]" />
+            <Scissors className="h-5 w-5 text-[#fbbf24]" />
             <div>
               <h2 className="text-base font-bold text-white">
                 Dividi {formatCurrencyCents(transaction.amountCents)}
@@ -193,7 +193,7 @@ export function SplitTransactionSheet({
 
         <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
           {/* Quota rimborsata */}
-          <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-3.5 space-y-2">
+          <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-3.5 space-y-2">
             <label className="block text-xs font-semibold text-white">
               Quota che ti restituiranno (opzionale)
             </label>
@@ -203,7 +203,7 @@ export function SplitTransactionSheet({
               value={reimbursedInput}
               onChange={(e) => setReimbursedInput(e.target.value)}
               placeholder="Es. 75,00 (su una cena da 100 €)"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2.5 text-sm text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2.5 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
             />
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] text-slate-400">
@@ -239,14 +239,14 @@ export function SplitTransactionSheet({
             </div>
             <p className="text-[11px] text-slate-400">
               Spesa netta a tuo carico:{' '}
-              <strong className="text-[#6bd9be]">
+              <strong className="text-[#fcd34d]">
                 {formatCurrencyCents(netCents)}
               </strong>
             </p>
           </div>
 
           {/* Divisione in più categorie */}
-          <div className="rounded-2xl border border-white/10 bg-[#0d1311]/70 p-3.5 space-y-2.5">
+          <div className="rounded-2xl border border-white/10 bg-[#1b1210]/70 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-white">
                 Assegna una parte ad altre categorie
@@ -254,7 +254,7 @@ export function SplitTransactionSheet({
               <button
                 type="button"
                 onClick={handleAddSplit}
-                className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-[#6bd9be] hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-[#fcd34d] hover:bg-white/10"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Aggiungi parte
@@ -266,7 +266,7 @@ export function SplitTransactionSheet({
               return (
                 <div
                   key={sp.id}
-                  className="space-y-2 rounded-xl border border-white/10 bg-[#151e1b] p-2.5"
+                  className="space-y-2 rounded-xl border border-white/10 bg-[#261a17] p-2.5"
                 >
                   <div className="flex gap-2">
                     <select
@@ -284,7 +284,7 @@ export function SplitTransactionSheet({
                           ),
                         )
                       }
-                      className="flex-1 rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white"
+                      className="flex-1 rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-2 text-xs text-white"
                     >
                       {expenseMacros.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -306,7 +306,7 @@ export function SplitTransactionSheet({
                         )
                       }
                       placeholder="€"
-                      className="w-24 rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-2 text-xs text-white"
+                      className="w-24 rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-2 text-xs text-white"
                     />
                     <button
                       type="button"
@@ -336,7 +336,7 @@ export function SplitTransactionSheet({
                           ),
                         )
                       }
-                      className="w-full rounded-lg border border-white/10 bg-[#0d1311] px-2.5 py-1.5 text-[11px] text-slate-200"
+                      className="w-full rounded-lg border border-white/10 bg-[#1b1210] px-2.5 py-1.5 text-[11px] text-slate-200"
                     >
                       <option value="">Sottocategoria (opzionale)</option>
                       {subs.map((s) => (
@@ -358,7 +358,7 @@ export function SplitTransactionSheet({
               :{' '}
               <strong
                 className={
-                  remainderCents < 0 ? 'text-rose-300' : 'text-[#6bd9be]'
+                  remainderCents < 0 ? 'text-rose-300' : 'text-[#fcd34d]'
                 }
               >
                 {formatCurrencyCents(remainderCents)}
@@ -370,7 +370,7 @@ export function SplitTransactionSheet({
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-2xl bg-[#45b398] py-3 text-sm font-bold text-[#071612] hover:bg-[#52c4a8]"
+              className="w-full rounded-2xl bg-[#f59e0b] py-3 text-sm font-bold text-[#1b1210] hover:bg-[#fbbf24]"
             >
               Salva divisione
             </button>

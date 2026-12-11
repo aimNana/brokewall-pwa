@@ -52,7 +52,7 @@ export function App() {
       document.documentElement.classList.toggle('theme-light', isLight)
       const metaTheme = document.querySelector('meta[name="theme-color"]')
       if (metaTheme) {
-        metaTheme.setAttribute('content', isLight ? '#f4f7f6' : '#101715')
+        metaTheme.setAttribute('content', isLight ? '#faf5ef' : '#1b1210')
       }
     }
     apply()
@@ -129,7 +129,7 @@ export function App() {
 
   if (vault.status === 'booting') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0d1311] text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#1b1210] text-sm text-slate-400">
         Inizializzazione archivio locale...
       </div>
     )
@@ -142,7 +142,7 @@ export function App() {
   const chartType: ChartType = vault.settings.chartType ?? 'doughnut'
 
   return (
-    <div className="min-h-screen bg-[#0d1311] pb-24 text-slate-100">
+    <div className="min-h-screen bg-[#1b1210] pb-24 text-slate-100">
       <main className="mx-auto max-w-lg px-4 pt-4">
         {activeTab === 'home' && (
           <HomeDashboard
@@ -235,8 +235,8 @@ export function App() {
                 onClick={() => setSettingsSubTab('import')}
                 className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'import'
-                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
-                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
+                    ? 'border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#fcd34d]'
+                    : 'border-white/10 bg-[#261a17] text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
@@ -255,8 +255,8 @@ export function App() {
                 onClick={() => setSettingsSubTab('rules')}
                 className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'rules'
-                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
-                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
+                    ? 'border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#fcd34d]'
+                    : 'border-white/10 bg-[#261a17] text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
@@ -275,8 +275,8 @@ export function App() {
                 onClick={() => setSettingsSubTab('categories')}
                 className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'categories'
-                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
-                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
+                    ? 'border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#fcd34d]'
+                    : 'border-white/10 bg-[#261a17] text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">
@@ -295,8 +295,8 @@ export function App() {
                 onClick={() => setSettingsSubTab('backup')}
                 className={`flex items-center gap-2.5 rounded-2xl border p-3 text-left transition ${
                   settingsSubTab === 'backup'
-                    ? 'border-[#45b398]/50 bg-[#45b398]/15 text-[#7de4ca]'
-                    : 'border-white/10 bg-[#151e1b] text-slate-300 hover:bg-white/5'
+                    ? 'border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#fcd34d]'
+                    : 'border-white/10 bg-[#261a17] text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5">

@@ -70,7 +70,7 @@ export function AnnualAnalysisTab({
           labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } },
         },
         tooltip: {
-          backgroundColor: '#0d1311',
+          backgroundColor: '#1b1210',
           borderColor: 'rgba(255,255,255,0.12)',
           borderWidth: 1,
           callbacks: {
@@ -102,7 +102,7 @@ export function AnnualAnalysisTab({
   return (
     <div className="space-y-4">
       {/* Selettore anno */}
-      <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#151e1b] px-3 py-2.5">
+      <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#261a17] px-3 py-2.5">
         <button
           type="button"
           onClick={() => onChangeYear(year - 1)}
@@ -130,19 +130,19 @@ export function AnnualAnalysisTab({
 
       {/* KPI annuali */}
       <section className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Uscite anno</div>
           <div className="mt-1 text-base font-bold text-rose-300 tabular-nums">
             {formatCurrencyCents(annual.totalExpenseCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Entrate anno</div>
           <div className="mt-1 text-base font-bold text-emerald-300 tabular-nums">
             {formatCurrencyCents(annual.totalIncomeCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Saldo anno</div>
           <div
             className={`mt-1 text-base font-bold tabular-nums ${
@@ -155,7 +155,7 @@ export function AnnualAnalysisTab({
       </section>
 
       {/* Grafico barre mese per mese */}
-      <section className="rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <h2 className="mb-3 text-sm font-semibold text-white">
           Andamento mese per mese ({year})
         </h2>
@@ -174,11 +174,11 @@ export function AnnualAnalysisTab({
         </div>
 
         {annual.expenseByCategory.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 bg-[#151e1b]/50 p-5 text-center text-xs text-slate-400">
+          <div className="rounded-2xl border border-dashed border-white/10 bg-[#261a17]/50 p-5 text-center text-xs text-slate-400">
             Nessuna spesa registrata nel {year}.
           </div>
         ) : (
-          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]">
+          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#261a17]">
             {annual.expenseByCategory.map((cat) => {
               const isExpanded = expandedCatId === cat.id
               return (
@@ -223,7 +223,7 @@ export function AnnualAnalysisTab({
                   </button>
 
                   {isExpanded && cat.subcategories.length > 0 && (
-                    <div className="divide-y divide-white/5 border-t border-white/5 bg-[#0d1311]/50">
+                    <div className="divide-y divide-white/5 border-t border-white/5 bg-[#1b1210]/50">
                       {cat.subcategories.map((sub) => (
                         <div
                           key={sub.id}
@@ -259,7 +259,7 @@ export function AnnualAnalysisTab({
         <h3 className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
           Dettaglio mese per mese
         </h3>
-        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]">
+        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#261a17]">
           {annual.months.map((m) => {
             const hasActivity = m.expenseCents > 0 || m.incomeCents > 0
             return (

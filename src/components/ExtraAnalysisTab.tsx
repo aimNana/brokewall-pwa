@@ -123,9 +123,9 @@ export function ExtraAnalysisTab({
       <PeriodSelector value={periodState} onChange={onChangePeriod} />
 
       {/* 1. CONFRONTO CON IL PERIODO PRECEDENTE */}
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-center gap-2">
-          <Scale className="h-4 w-4 text-[#52c4a8]" />
+          <Scale className="h-4 w-4 text-[#fbbf24]" />
           <div>
             <h2 className="text-sm font-bold text-white">
               Confronto con periodo precedente
@@ -138,7 +138,7 @@ export function ExtraAnalysisTab({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-[#0d1311] p-3">
+          <div className="rounded-xl bg-[#1b1210] p-3">
             <div className="text-[11px] text-slate-400">Uscite</div>
             <div className="mt-0.5 text-sm font-bold text-white tabular-nums">
               {formatCurrencyCents(comparison.currentExpenseCents)}
@@ -163,7 +163,7 @@ export function ExtraAnalysisTab({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#0d1311] p-3">
+          <div className="rounded-xl bg-[#1b1210] p-3">
             <div className="text-[11px] text-slate-400">Entrate</div>
             <div className="mt-0.5 text-sm font-bold text-white tabular-nums">
               {formatCurrencyCents(comparison.currentIncomeCents)}
@@ -183,7 +183,7 @@ export function ExtraAnalysisTab({
         </div>
 
         {comparison.categoryDeltas.length > 0 ? (
-          <div className="divide-y divide-white/5 rounded-xl border border-white/5 bg-[#0d1311]/70">
+          <div className="divide-y divide-white/5 rounded-xl border border-white/5 bg-[#1b1210]/70">
             {comparison.categoryDeltas.slice(0, 6).map((d) => {
               const up = d.deltaCents > 0
               return (
@@ -227,10 +227,10 @@ export function ExtraAnalysisTab({
       </section>
 
       {/* 2. SPESE RICORRENTI (FISSE VS VARIABILI) */}
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Repeat className="h-4 w-4 text-[#52c4a8]" />
+            <Repeat className="h-4 w-4 text-[#fbbf24]" />
             <div>
               <h2 className="text-sm font-bold text-white">
                 Spese ricorrenti (Fisse vs Variabili)
@@ -243,7 +243,7 @@ export function ExtraAnalysisTab({
           <button
             type="button"
             onClick={() => setShowRecurringPicker((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#6bd9be] hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#fcd34d] hover:bg-white/10"
           >
             <Plus className="h-3.5 w-3.5" />
             Segna spesa
@@ -251,7 +251,7 @@ export function ExtraAnalysisTab({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-[#0d1311] p-3">
+          <div className="rounded-xl bg-[#1b1210] p-3">
             <div className="text-[11px] text-slate-400">
               Fisse nel periodo
             </div>
@@ -259,7 +259,7 @@ export function ExtraAnalysisTab({
               {formatCurrencyCents(recurring.periodFixedCents)}
             </div>
           </div>
-          <div className="rounded-xl bg-[#0d1311] p-3">
+          <div className="rounded-xl bg-[#1b1210] p-3">
             <div className="text-[11px] text-slate-400">
               Variabili nel periodo
             </div>
@@ -282,7 +282,7 @@ export function ExtraAnalysisTab({
         </div>
 
         {showRecurringPicker && (
-          <div className="space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-3">
+          <div className="space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-white">
                 Scegli frequenza e tocca un movimento:
@@ -292,7 +292,7 @@ export function ExtraAnalysisTab({
                 onChange={(e) =>
                   setSelectedRecurringPeriod(e.target.value as RecurringPeriod)
                 }
-                className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-xs text-white"
+                className="rounded-lg border border-white/10 bg-[#261a17] px-2 py-1 text-xs text-white"
               >
                 <option value="monthly">Mensile</option>
                 <option value="yearly">Annuale</option>
@@ -336,7 +336,7 @@ export function ExtraAnalysisTab({
         )}
 
         {recurring.items.length > 0 && (
-          <div className="divide-y divide-white/5 rounded-xl border border-white/5 bg-[#0d1311]/70">
+          <div className="divide-y divide-white/5 rounded-xl border border-white/5 bg-[#1b1210]/70">
             {recurring.items.map((item) => (
               <div
                 key={item.tx.id}
@@ -382,10 +382,10 @@ export function ExtraAnalysisTab({
       </section>
 
       {/* 3. BUDGET MENSILE OPZIONALE PER CATEGORIA */}
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Gauge className="h-4 w-4 text-[#52c4a8]" />
+            <Gauge className="h-4 w-4 text-[#fbbf24]" />
             <div>
               <h2 className="text-sm font-bold text-white">
                 Budget mensile ({budgetYearMonth})
@@ -402,7 +402,7 @@ export function ExtraAnalysisTab({
               setBudgetError(null)
               setShowBudgetForm((v) => !v)
             }}
-            className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#6bd9be] hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-xl bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#fcd34d] hover:bg-white/10"
           >
             <Plus className="h-3.5 w-3.5" />
             Imposta budget
@@ -412,7 +412,7 @@ export function ExtraAnalysisTab({
         {showBudgetForm && (
           <form
             onSubmit={(e) => void handleSaveBudget(e)}
-            className="space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-3"
+            className="space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-3"
           >
             {budgetError && (
               <div className="text-xs text-rose-300">{budgetError}</div>
@@ -421,7 +421,7 @@ export function ExtraAnalysisTab({
               <select
                 value={budgetCatId || expenseMacros[0]?.id || ''}
                 onChange={(e) => setBudgetCatId(e.target.value)}
-                className="rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
               >
                 {expenseMacros.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -435,13 +435,13 @@ export function ExtraAnalysisTab({
                 value={budgetAmountInput}
                 onChange={(e) => setBudgetAmountInput(e.target.value)}
                 placeholder="Importo mensile € (es. 250)"
-                className="rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                className="rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#45b398] py-2 text-xs font-bold text-[#071612]"
+                className="flex-1 rounded-xl bg-[#f59e0b] py-2 text-xs font-bold text-[#1b1210]"
               >
                 Salva budget
               </button>
@@ -468,7 +468,7 @@ export function ExtraAnalysisTab({
               return (
                 <div
                   key={b.categoryId}
-                  className="space-y-1.5 rounded-xl bg-[#0d1311]/70 p-3"
+                  className="space-y-1.5 rounded-xl bg-[#1b1210]/70 p-3"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">

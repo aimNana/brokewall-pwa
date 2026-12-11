@@ -12,72 +12,70 @@
   }
 }
 
-/* Tema Chiaro pulito e leggibile */
+/* Tema Chiaro: Crema Chiara & Terracotta */
 html.theme-light body,
-html.theme-light .bg-\[\#0d1311\],
-html.theme-light .bg-\[\#0d1311\]\/70,
-html.theme-light .bg-\[\#0d1311\]\/80,
-html.theme-light .bg-\[\#0d1311\]\/60,
-html.theme-light .bg-\[\#0d1311\]\/40,
-html.theme-light .bg-\[\#0d1311\]\/50 {
-  background-color: #f2f6f5 !important;
-  color: #0f172a !important;
+html.theme-light .bg-\[\#1b1210\],
+html.theme-light .bg-\[\#1b1210\]\/70,
+html.theme-light .bg-\[\#1b1210\]\/80,
+html.theme-light .bg-\[\#1b1210\]\/60,
+html.theme-light .bg-\[\#1b1210\]\/40,
+html.theme-light .bg-\[\#1b1210\]\/50 {
+  background-color: #faf5ef !important;
+  color: #1c1917 !important;
 }
 
-html.theme-light .bg-\[\#151e1b\],
-html.theme-light .bg-\[\#151e1b\]\/50,
-html.theme-light .bg-\[\#182420\],
-html.theme-light .bg-\[\#182622\],
-html.theme-light .bg-\[\#14231e\] {
+html.theme-light .bg-\[\#261a17\],
+html.theme-light .bg-\[\#261a17\]\/50,
+html.theme-light .bg-\[\#31201b\] {
   background-color: #ffffff !important;
-  color: #0f172a !important;
-  box-shadow: 0 2px 10px -3px rgba(15, 23, 42, 0.07);
+  color: #1c1917 !important;
+  box-shadow: 0 2px 10px -3px rgba(41, 31, 27, 0.08);
 }
 
-html.theme-light .bg-\[\#131b18\]\/95 {
-  background-color: rgba(255, 255, 255, 0.96) !important;
+html.theme-light .bg-\[\#201513\]\/95 {
+  background-color: rgba(255, 253, 250, 0.96) !important;
 }
 
-html.theme-light .bg-\[\#121816\] {
-  background-color: #e9efed !important;
+html.theme-light .bg-\[\#211613\] {
+  background-color: #f2e9df !important;
 }
 
-html.theme-light .border-\[\#0d1311\] {
-  border-color: #f2f6f5 !important;
+html.theme-light .border-\[\#1b1210\] {
+  border-color: #faf5ef !important;
 }
 
 html.theme-light .border-white\/10,
 html.theme-light .border-white\/15,
 html.theme-light .border-white\/5,
 html.theme-light .divide-white\/5 > :not(:last-child) {
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(41, 31, 27, 0.11) !important;
 }
 
 html.theme-light .bg-white\/5 {
-  background-color: rgba(15, 23, 42, 0.05) !important;
+  background-color: rgba(41, 31, 27, 0.05) !important;
 }
 
 html.theme-light .bg-white\/10,
 html.theme-light .bg-white\/15 {
-  background-color: rgba(15, 23, 42, 0.08) !important;
+  background-color: rgba(41, 31, 27, 0.09) !important;
 }
 
 html.theme-light .text-white {
-  color: #0f172a !important;
+  color: #1c1917 !important;
 }
 
 html.theme-light .text-slate-100,
 html.theme-light .text-slate-200 {
-  color: #1e293b !important;
+  color: #292524 !important;
 }
 
 html.theme-light .text-slate-300 {
-  color: #334155 !important;
+  color: #44403c !important;
 }
 
 html.theme-light .text-slate-400,
 html.theme-light .text-slate-500 {
-  color: #64748b !important;
+  color: #78716c !important;
 }
 
 html.theme-light .text-rose-300,
@@ -86,11 +84,38 @@ html.theme-light .text-rose-200 {
 }
 
 html.theme-light .text-emerald-300,
-html.theme-light .text-emerald-200,
-html.theme-light .text-\[\#6bd9be\],
-html.theme-light .text-\[\#7de4ca\],
-html.theme-light .text-\[\#52c4a8\] {
+html.theme-light .text-emerald-200 {
   color: #0f766e !important;
+}
+
+/* Accenti principali in Crema Chiara -> Terracotta caldo */
+html.theme-light .text-\[\#fcd34d\],
+html.theme-light .text-\[\#fbbf24\],
+html.theme-light .text-\[\#f59e0b\] {
+  color: #c2410c !important;
+}
+
+html.theme-light .bg-\[\#f59e0b\]\/10 {
+  background-color: rgba(194, 65, 12, 0.08) !important;
+}
+
+html.theme-light .bg-\[\#f59e0b\]\/15 {
+  background-color: rgba(194, 65, 12, 0.12) !important;
+}
+
+html.theme-light .bg-\[\#f59e0b\]\/20,
+html.theme-light .bg-\[\#f59e0b\]\/25 {
+  background-color: rgba(194, 65, 12, 0.16) !important;
+}
+
+html.theme-light .border-\[\#f59e0b\]\/30,
+html.theme-light .border-\[\#f59e0b\]\/35,
+html.theme-light .border-\[\#f59e0b\]\/40,
+html.theme-light .border-\[\#f59e0b\]\/50,
+html.theme-light .border-\[\#f59e0b\],
+html.theme-light .ring-\[\#f59e0b\] {
+  border-color: rgba(194, 65, 12, 0.45) !important;
+  --tw-ring-color: #c2410c !important;
 }
 
 html.theme-light .text-amber-300,
@@ -114,23 +139,35 @@ html.theme-light input[type='date']::-webkit-calendar-picker-indicator {
   filter: none;
 }
 
-/* Mantieni bianco il testo dentro badge solidi colorati anche in tema chiaro */
-html.theme-light .bg-\[\#ef745c\],
-html.theme-light .bg-\[\#45b398\] {
+/* Bottoni principali solidi: in chiaro Terracotta (#c2410c) con testo bianco, badge corallo bianco */
+html.theme-light .bg-\[\#ef745c\] {
   color: #ffffff !important;
+}
+
+html.theme-light .bg-\[\#f59e0b\] {
+  background-color: #c2410c !important;
+  color: #ffffff !important;
+}
+
+html.theme-light .fab-add-btn {
+  box-shadow: 0 6px 20px rgba(194, 65, 12, 0.35) !important;
+}
+
+html.theme-light .hover\:bg-\[\#fbbf24\]:hover {
+  background-color: #9a3412 !important;
 }
 
 /* Hero Card "Hai speso" ad alto contrasto in entrambi i temi */
 .hero-spent-card {
-  background: linear-gradient(135deg, #27171c 0%, #17221f 100%);
-  border: 1px solid rgba(251, 113, 133, 0.28);
-  box-shadow: 0 10px 28px -12px rgba(244, 63, 94, 0.28);
+  background: linear-gradient(135deg, #2e1814 0%, #241614 100%);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  box-shadow: 0 10px 28px -12px rgba(194, 65, 12, 0.35);
 }
 
 html.theme-light .hero-spent-card {
-  background: linear-gradient(135deg, #fff1f3 0%, #ffffff 100%) !important;
-  border: 1.5px solid rgba(225, 29, 72, 0.25) !important;
-  box-shadow: 0 10px 24px -12px rgba(225, 29, 72, 0.18) !important;
+  background: linear-gradient(135deg, #fff3ed 0%, #ffffff 100%) !important;
+  border: 1.5px solid rgba(194, 65, 12, 0.25) !important;
+  box-shadow: 0 10px 24px -12px rgba(194, 65, 12, 0.2) !important;
 }
 
 .hero-spent-divider {
@@ -138,5 +175,5 @@ html.theme-light .hero-spent-card {
 }
 
 html.theme-light .hero-spent-divider {
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 1px solid rgba(41, 31, 27, 0.09);
 }

@@ -23,14 +23,14 @@ export function MovementsList({
 }: MovementsListProps) {
   if (transactions.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/10 bg-[#151e1b]/50 p-6 text-center text-sm text-slate-400">
+      <div className="rounded-2xl border border-dashed border-white/10 bg-[#261a17]/50 p-6 text-center text-sm text-slate-400">
         {emptyText}
       </div>
     )
   }
 
   return (
-    <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#151e1b]">
+    <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-[#261a17]">
       {transactions.map((tx) => {
         const macro = tx.categoryId ? categoriesById.get(tx.categoryId) : null
         const sub = tx.subcategoryId ? categoriesById.get(tx.subcategoryId) : null
@@ -75,13 +75,13 @@ export function MovementsList({
                     </span>
                   )}
                   {isSplitOrReimbursed && (
-                    <span className="rounded-md bg-[#45b398]/20 px-1.5 py-0.5 text-[10px] font-medium text-[#7de4ca]">
+                    <span className="rounded-md bg-[#f59e0b]/20 px-1.5 py-0.5 text-[10px] font-medium text-[#fcd34d]">
                       Divisa
                     </span>
                   )}
                 </div>
                 {splitSummary && (
-                  <div className="mt-0.5 truncate text-[11px] text-[#52c4a8]">
+                  <div className="mt-0.5 truncate text-[11px] text-[#fbbf24]">
                     {splitSummary}
                   </div>
                 )}

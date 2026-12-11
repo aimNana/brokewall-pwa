@@ -10,6 +10,7 @@ import {
 import { BarChart2, PieChart } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { Bar, Doughnut } from 'react-chartjs-2'
+import { useVaultState } from '../db/appVault'
 import type { ChartType } from '../db/types'
 import { formatItalianPercent } from '../utils/aggregations'
 import { formatCurrencyCents } from '../utils/format'
@@ -45,6 +46,13 @@ export function CategoryDistributionChart({
   onSelectItem,
   footer,
 }: CategoryDistributionChartProps) {
+  const vault = useVaultState()
+  const isLight =
+    (vault.settings.theme ?? 'dark') === 'light' ||
+    ((vault.settings.theme ?? 'dark') === 'auto' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-color-scheme: light)').matches)
+
   const chartData = useMemo(
     () => ({
       labels: items.map((i) => i.name),
@@ -52,13 +60,13 @@ export function CategoryDistributionChart({
         {
           data: items.map((i) => i.amountCents / 100),
           backgroundColor: items.map((i) => i.color),
-          borderColor: '#151e1b',
+          borderColor: isLight ? '#ffffff' : '#261a17',
           borderWidth: chartType === 'doughnut' ? 2 : 0,
           borderRadius: chartType === 'horizontalBar' ? 6 : 0,
         },
       ],
     }),
-    [items, chartType],
+    [items, chartType, isLight],
   )
 
   const doughnutOptions = useMemo<ChartOptions<'doughnut'>>(
@@ -69,7 +77,7 @@ export function CategoryDistributionChart({
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#0d1311',
+          backgroundColor: '#1b1210',
           borderColor: 'rgba(255,255,255,0.12)',
           borderWidth: 1,
           titleColor: '#f8fafc',
@@ -101,7 +109,7 @@ export function CategoryDistributionChart({
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#0d1311',
+          backgroundColor: '#1b1210',
           borderColor: 'rgba(255,255,255,0.12)',
           borderWidth: 1,
           callbacks: {
@@ -115,9 +123,13 @@ export function CategoryDistributionChart({
       },
       scales: {
         x: {
-          grid: { color: 'rgba(255,255,255,0.06)' },
+          grid: {
+            color: isLight
+              ? 'rgba(41,31,27,0.08)'
+              : 'rgba(255,255,255,0.06)',
+          },
           ticks: {
-            color: '#94a3b8',
+            color: isLight ? '#78716c' : '#a8a29e',
             font: { size: 10 },
             callback: (val) => `${val} €`,
           },
@@ -125,7 +137,7 @@ export function CategoryDistributionChart({
         y: {
           grid: { display: false },
           ticks: {
-            color: '#e2e8f0',
+            color: isLight ? '#1c1917' : '#f5f5f4',
             font: { size: 11 },
           },
         },
@@ -137,14 +149,14 @@ export function CategoryDistributionChart({
         if (target) onSelectItem(target.id)
       },
     }),
-    [items, onSelectItem],
+    [items, onSelectItem, isLight],
   )
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+    <div className="rounded-2xl border border-white/10 bg-[#261a17] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-white">{title}</h2>
-        <div className="inline-flex rounded-xl bg-[#0d1311] p-0.5">
+        <div className="inline-flex rounded-xl bg-[#1b1210] p-0.5">
           <button
             type="button"
             onClick={() => onToggleChartType('doughnut')}
@@ -152,7 +164,7 @@ export function CategoryDistributionChart({
             title="Grafico a ciambella"
             className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
               chartType === 'doughnut'
-                ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                ? 'bg-[#f59e0b]/25 text-[#fcd34d]'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -166,7 +178,7 @@ export function CategoryDistributionChart({
             title="Grafico a barre"
             className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
               chartType === 'horizontalBar'
-                ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                ? 'bg-[#f59e0b]/25 text-[#fcd34d]'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >

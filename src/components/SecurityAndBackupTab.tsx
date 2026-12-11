@@ -258,12 +258,12 @@ export function SecurityAndBackupTab() {
       )}
 
       {/* SEZIONE 0: TEMA CHIARO / SCURO */}
-      <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-center gap-2">
-          <SunMoon className="h-4 w-4 text-[#52c4a8]" />
+          <SunMoon className="h-4 w-4 text-[#fbbf24]" />
           <h2 className="text-sm font-bold text-white">Aspetto / Tema</h2>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#0d1311] p-1">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#1b1210] p-1">
           {(
             [
               { value: 'dark', label: 'Scuro' },
@@ -277,7 +277,7 @@ export function SecurityAndBackupTab() {
               onClick={() => void appVault.updateSettings({ theme: opt.value })}
               className={`rounded-lg py-2 text-xs font-semibold transition ${
                 (vault.settings.theme ?? 'dark') === opt.value
-                  ? 'bg-[#45b398]/25 text-[#7de4ca]'
+                  ? 'bg-[#f59e0b]/25 text-[#fcd34d]'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -288,7 +288,7 @@ export function SecurityAndBackupTab() {
       </section>
 
       {/* SEZIONE 1: MASSIMA SICUREZZA AES-256 */}
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {vault.isEncrypted ? (
@@ -327,7 +327,7 @@ export function SecurityAndBackupTab() {
               setSecurityAction('enable')
               setError(null)
             }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#45b398] py-3 text-xs font-bold text-[#071612] hover:bg-[#52c4a8]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#f59e0b] py-3 text-xs font-bold text-[#1b1210] hover:bg-[#fbbf24]"
           >
             <Shield className="h-4 w-4" />
             Attiva cifratura AES-256 e blocco PIN/Password
@@ -336,7 +336,7 @@ export function SecurityAndBackupTab() {
 
         {vault.isEncrypted && securityAction === 'none' && (
           <div className="space-y-2.5">
-            <label className="flex items-center justify-between gap-2 rounded-xl bg-[#0d1311]/70 px-3 py-2 text-xs text-slate-200">
+            <label className="flex items-center justify-between gap-2 rounded-xl bg-[#1b1210]/70 px-3 py-2 text-xs text-slate-200">
               <span>Blocca automaticamente dopo 30s in background</span>
               <input
                 type="checkbox"
@@ -346,7 +346,7 @@ export function SecurityAndBackupTab() {
                     autoLockSeconds: e.target.checked ? 30 : null,
                   })
                 }
-                className="h-4 w-4 accent-[#45b398]"
+                className="h-4 w-4 accent-[#f59e0b]"
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -377,7 +377,7 @@ export function SecurityAndBackupTab() {
         {securityAction === 'enable' && (
           <form
             onSubmit={(e) => void handleEnableEncryption(e)}
-            className="space-y-2.5 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-3"
+            className="space-y-2.5 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-3"
           >
             <p className="text-[11px] text-amber-200/90 leading-relaxed">
               <strong>Importante:</strong> non c&rsquo;è nessun server per il
@@ -389,20 +389,20 @@ export function SecurityAndBackupTab() {
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
               placeholder="Nuovo PIN o password (min. 4 caratteri)"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
             />
             <input
               type="password"
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
               placeholder="Ripeti PIN o password"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={busy}
-                className="flex-1 rounded-xl bg-[#45b398] py-2 text-xs font-bold text-[#071612]"
+                className="flex-1 rounded-xl bg-[#f59e0b] py-2 text-xs font-bold text-[#1b1210]"
               >
                 {busy ? 'Cifratura...' : 'Attiva protezione'}
               </button>
@@ -420,34 +420,34 @@ export function SecurityAndBackupTab() {
         {securityAction === 'change' && (
           <form
             onSubmit={(e) => void handleChangePass(e)}
-            className="space-y-2.5 rounded-xl border border-white/10 bg-[#0d1311] p-3"
+            className="space-y-2.5 rounded-xl border border-white/10 bg-[#1b1210] p-3"
           >
             <input
               type="password"
               value={currentPassForChange}
               onChange={(e) => setCurrentPassForChange(e.target.value)}
               placeholder="PIN / password attuali"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
             />
             <input
               type="password"
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
               placeholder="Nuovo PIN / password"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
             />
             <input
               type="password"
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
               placeholder="Conferma nuovo PIN / password"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={busy}
-                className="flex-1 rounded-xl bg-[#45b398] py-2 text-xs font-bold text-[#071612]"
+                className="flex-1 rounded-xl bg-[#f59e0b] py-2 text-xs font-bold text-[#1b1210]"
               >
                 Salva nuova password
               </button>
@@ -465,7 +465,7 @@ export function SecurityAndBackupTab() {
         {securityAction === 'disable' && (
           <form
             onSubmit={(e) => void handleDisableEncryption(e)}
-            className="space-y-2.5 rounded-xl border border-rose-500/30 bg-[#0d1311] p-3"
+            className="space-y-2.5 rounded-xl border border-rose-500/30 bg-[#1b1210] p-3"
           >
             <div className="text-xs text-rose-200">
               Inserisci la password attuale per rimuovere la cifratura:
@@ -475,7 +475,7 @@ export function SecurityAndBackupTab() {
               value={currentPassForChange}
               onChange={(e) => setCurrentPassForChange(e.target.value)}
               placeholder="PIN / password attuali"
-              className="w-full rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
             />
             <div className="flex gap-2">
               <button
@@ -498,10 +498,10 @@ export function SecurityAndBackupTab() {
       </section>
 
       {/* SEZIONE 2: BACKUP COMPLETO & RIPRISTINO */}
-      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151e1b] p-4">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-[#261a17] p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-[#52c4a8]" />
+            <KeyRound className="h-5 w-5 text-[#fbbf24]" />
             <div>
               <h2 className="text-sm font-bold text-white">
                 Backup completo dati
@@ -524,9 +524,9 @@ export function SecurityAndBackupTab() {
         {/* Export cifrato (consigliato) */}
         <form
           onSubmit={(e) => void handleExportEncrypted(e)}
-          className="space-y-2 rounded-xl border border-[#45b398]/25 bg-[#0d1311]/80 p-3"
+          className="space-y-2 rounded-xl border border-[#f59e0b]/25 bg-[#1b1210]/80 p-3"
         >
-          <div className="text-xs font-semibold text-[#7de4ca]">
+          <div className="text-xs font-semibold text-[#fcd34d]">
             Esporta backup cifrato AES-256 (consigliato)
           </div>
           <div className="flex gap-2">
@@ -535,12 +535,12 @@ export function SecurityAndBackupTab() {
               value={backupPass}
               onChange={(e) => setBackupPass(e.target.value)}
               placeholder="Password per cifrare il file (min. 4 car.)"
-              className="flex-1 rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white focus:border-[#45b398] focus:outline-none"
+              className="flex-1 rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy || backupPass.trim().length < 4}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#45b398] px-3.5 py-2 text-xs font-bold text-[#071612] disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f59e0b] px-3.5 py-2 text-xs font-bold text-[#1b1210] disabled:opacity-45"
             >
               <Download className="h-3.5 w-3.5" />
               Esporta
@@ -582,7 +582,7 @@ export function SecurityAndBackupTab() {
         {/* Ripristino da Backup */}
         <div className="border-t border-white/10 pt-3 space-y-2.5">
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 py-3 text-xs font-semibold text-white hover:bg-white/10">
-            <Upload className="h-4 w-4 text-[#52c4a8]" />
+            <Upload className="h-4 w-4 text-[#fbbf24]" />
             <span>Ripristina da un file di backup</span>
             <input
               type="file"
@@ -595,7 +595,7 @@ export function SecurityAndBackupTab() {
           {pendingParsedBackup && pendingParsedBackup.encrypted && (
             <form
               onSubmit={(e) => void handleDecryptPendingBackup(e)}
-              className="space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-3"
+              className="space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-3"
             >
               <div className="text-xs font-semibold text-white">
                 Questo backup è cifrato: inserisci la password per aprirlo
@@ -607,12 +607,12 @@ export function SecurityAndBackupTab() {
                   onChange={(e) => setRestorePass(e.target.value)}
                   placeholder="Password del backup..."
                   autoFocus
-                  className="flex-1 rounded-xl border border-white/10 bg-[#151e1b] px-3 py-2 text-xs text-white"
+                  className="flex-1 rounded-xl border border-white/10 bg-[#261a17] px-3 py-2 text-xs text-white"
                 />
                 <button
                   type="submit"
                   disabled={busy || !restorePass}
-                  className="rounded-xl bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+                  className="rounded-xl bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
                 >
                   Decifra
                 </button>
@@ -655,9 +655,9 @@ export function SecurityAndBackupTab() {
       </section>
 
       {/* SEZIONE 3: INSTALLAZIONE PWA ANDROID & PRIVACY */}
-      <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#151e1b] p-4 text-xs text-slate-300">
+      <section className="space-y-2.5 rounded-2xl border border-white/10 bg-[#261a17] p-4 text-xs text-slate-300">
         <div className="flex items-center gap-2 font-bold text-white">
-          <Smartphone className="h-4 w-4 text-[#52c4a8]" />
+          <Smartphone className="h-4 w-4 text-[#fbbf24]" />
           <span>Installa come App (Offline)</span>
         </div>
         <InstallAppButton compact />

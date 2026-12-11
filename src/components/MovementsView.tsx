@@ -217,7 +217,7 @@ export function MovementsView({
       </header>
 
       {/* Sotto-tab */}
-      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-[#151e1b] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-[#261a17] p-1">
         <button
           type="button"
           onClick={() => {
@@ -240,7 +240,7 @@ export function MovementsView({
           }}
           className={`rounded-xl py-2 text-xs font-semibold transition ${
             subTab === 'all'
-              ? 'bg-[#45b398]/20 text-[#7de4ca]'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d]'
               : 'text-slate-400'
           }`}
         >
@@ -277,7 +277,7 @@ export function MovementsView({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cerca per nome o descrizione banca..."
-          className="w-full rounded-xl border border-white/10 bg-[#151e1b] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+          className="w-full rounded-xl border border-white/10 bg-[#261a17] py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
         />
       </div>
 
@@ -298,7 +298,7 @@ export function MovementsView({
                   : filtered.map((t) => t.id),
               )
             }
-            className="font-medium text-[#52c4a8]"
+            className="font-medium text-[#fbbf24]"
           >
             {selectedIds.length === filtered.length
               ? 'Deseleziona tutti'
@@ -309,7 +309,7 @@ export function MovementsView({
 
       {/* Lista */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-[#151e1b]/50 p-6 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-[#261a17]/50 p-6 text-center text-sm text-slate-400">
           {subTab === 'uncategorized'
             ? 'Ottimo! Nessun movimento da categorizzare.'
             : subTab === 'ignored'
@@ -343,10 +343,10 @@ export function MovementsView({
                   key={tx.id}
                   className={`rounded-2xl border p-3.5 transition ${
                     isSelected
-                      ? 'border-[#45b398] bg-[#182622]'
+                      ? 'border-[#f59e0b] bg-[#31201b]'
                       : insideGroup
-                        ? 'border-white/10 bg-[#0d1311]/70'
-                        : 'border-white/10 bg-[#151e1b]'
+                        ? 'border-white/10 bg-[#1b1210]/70'
+                        : 'border-white/10 bg-[#261a17]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -356,10 +356,10 @@ export function MovementsView({
                           type="button"
                           onClick={() => toggleSelect(tx.id)}
                           aria-label={`Seleziona ${tx.customName}`}
-                          className="mt-0.5 text-slate-400 hover:text-[#52c4a8]"
+                          className="mt-0.5 text-slate-400 hover:text-[#fbbf24]"
                         >
                           {isSelected ? (
-                            <CheckSquare className="h-5 w-5 text-[#52c4a8]" />
+                            <CheckSquare className="h-5 w-5 text-[#fbbf24]" />
                           ) : (
                             <Square className="h-5 w-5" />
                           )}
@@ -409,7 +409,7 @@ export function MovementsView({
                         </div>
 
                         {splitSummary && (
-                          <div className="mt-1 text-[11px] font-medium text-[#52c4a8]">
+                          <div className="mt-1 text-[11px] font-medium text-[#fbbf24]">
                             {splitSummary}
                           </div>
                         )}
@@ -449,8 +449,8 @@ export function MovementsView({
 
                   {/* Form inline rinomina + rematch */}
                   {isRenaming ? (
-                    <div className="mt-3 space-y-2 rounded-xl border border-[#45b398]/30 bg-[#0d1311] p-2.5">
-                      <div className="text-[11px] text-[#52c4a8]">
+                    <div className="mt-3 space-y-2 rounded-xl border border-[#f59e0b]/30 bg-[#1b1210] p-2.5">
+                      <div className="text-[11px] text-[#fbbf24]">
                         Dai un nome (es. &ldquo;Netflix&rdquo;): se esiste una
                         regola, assegna la categoria da sola.
                       </div>
@@ -463,14 +463,14 @@ export function MovementsView({
                         }}
                         autoFocus
                         placeholder="Nome personalizzato..."
-                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-2 text-sm text-white focus:border-[#45b398] focus:outline-none"
+                        className="w-full rounded-lg border border-white/10 bg-[#261a17] px-3 py-2 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
                       />
                       <input
                         type="text"
                         value={renameNote}
                         onChange={(e) => setRenameNote(e.target.value)}
                         placeholder="Nota opzionale (es. cosa hai comprato su PayPal)"
-                        className="w-full rounded-lg border border-white/10 bg-[#151e1b] px-3 py-1.5 text-xs text-white focus:border-[#45b398] focus:outline-none"
+                        className="w-full rounded-lg border border-white/10 bg-[#261a17] px-3 py-1.5 text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                       />
                       {tx.type === 'expense' && tx.status !== 'ignored' && (
                         <div className="flex items-center justify-between gap-2 pt-0.5 text-xs text-slate-300">
@@ -486,7 +486,7 @@ export function MovementsView({
                                   tx.recurringPeriod ?? 'monthly',
                                 )
                               }
-                              className="h-3.5 w-3.5 accent-[#45b398]"
+                              className="h-3.5 w-3.5 accent-[#f59e0b]"
                             />
                             <span>Spesa fissa / ricorrente</span>
                           </label>
@@ -501,7 +501,7 @@ export function MovementsView({
                                   e.target.value as RecurringPeriod,
                                 )
                               }
-                              className="rounded-lg border border-white/10 bg-[#151e1b] px-2 py-1 text-[11px] text-white"
+                              className="rounded-lg border border-white/10 bg-[#261a17] px-2 py-1 text-[11px] text-white"
                             >
                               <option value="monthly">Mensile</option>
                               <option value="yearly">Annuale</option>
@@ -521,7 +521,7 @@ export function MovementsView({
                         <button
                           type="button"
                           onClick={() => void handleRenameSubmit(tx)}
-                          className="rounded-lg bg-[#45b398] px-3 py-1.5 text-xs font-bold text-[#071612]"
+                          className="rounded-lg bg-[#f59e0b] px-3 py-1.5 text-xs font-bold text-[#1b1210]"
                         >
                           Salva nome
                         </button>
@@ -533,7 +533,7 @@ export function MovementsView({
                         <button
                           type="button"
                           onClick={() => openAssignFor([tx])}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#45b398]/15 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-[#45b398]/25"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b]/15 px-2.5 py-1.5 text-xs font-semibold text-[#fcd34d] hover:bg-[#f59e0b]/25"
                         >
                           <Tag className="h-3.5 w-3.5" />
                           {macro ? 'Cambia categoria' : 'Scegli categoria'}
@@ -570,7 +570,7 @@ export function MovementsView({
                           className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs ${
                             tx.reimbursedCents ||
                             (tx.splits && tx.splits.length > 0)
-                              ? 'bg-[#45b398]/20 font-semibold text-[#7de4ca]'
+                              ? 'bg-[#f59e0b]/20 font-semibold text-[#fcd34d]'
                               : 'bg-white/5 text-slate-300 hover:bg-white/10'
                           }`}
                         >
@@ -658,8 +658,8 @@ export function MovementsView({
                   key={group.key}
                   className={`rounded-2xl border p-3.5 transition ${
                     allSelected
-                      ? 'border-[#45b398] bg-[#182622]'
-                      : 'border-white/10 bg-[#151e1b]'
+                      ? 'border-[#f59e0b] bg-[#31201b]'
+                      : 'border-white/10 bg-[#261a17]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -668,12 +668,12 @@ export function MovementsView({
                         type="button"
                         onClick={() => toggleGroupSelection(itemIds)}
                         aria-label={`Seleziona gruppo ${group.displayName}`}
-                        className="mt-0.5 text-slate-400 hover:text-[#52c4a8]"
+                        className="mt-0.5 text-slate-400 hover:text-[#fbbf24]"
                       >
                         {allSelected ? (
-                          <CheckSquare className="h-5 w-5 text-[#52c4a8]" />
+                          <CheckSquare className="h-5 w-5 text-[#fbbf24]" />
                         ) : someSelected ? (
-                          <MinusSquare className="h-5 w-5 text-[#52c4a8]" />
+                          <MinusSquare className="h-5 w-5 text-[#fbbf24]" />
                         ) : (
                           <Square className="h-5 w-5" />
                         )}
@@ -716,7 +716,7 @@ export function MovementsView({
                     <button
                       type="button"
                       onClick={() => openAssignFor(group.items)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#45b398]/15 px-2.5 py-1.5 text-xs font-semibold text-[#6bd9be] hover:bg-[#45b398]/25"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#f59e0b]/15 px-2.5 py-1.5 text-xs font-semibold text-[#fcd34d] hover:bg-[#f59e0b]/25"
                     >
                       <Tag className="h-3.5 w-3.5" />
                       Categoria ({group.items.length})
@@ -766,7 +766,7 @@ export function MovementsView({
 
       {/* Barra flottante azioni in blocco */}
       {selectedIds.length > 0 && (
-        <div className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center justify-between gap-2 rounded-2xl border border-[#45b398]/40 bg-[#14231e] p-3 shadow-2xl">
+        <div className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center justify-between gap-2 rounded-2xl border border-[#f59e0b]/40 bg-[#31201b] p-3 shadow-2xl">
           <span className="text-xs font-semibold text-white">
             {selectedIds.length} selezionat
             {selectedIds.length === 1 ? 'o' : 'i'}
@@ -780,7 +780,7 @@ export function MovementsView({
                 )
                 openAssignFor(selectedTxs)
               }}
-              className="rounded-xl bg-[#45b398] px-3 py-2 text-xs font-bold text-[#071612]"
+              className="rounded-xl bg-[#f59e0b] px-3 py-2 text-xs font-bold text-[#1b1210]"
             >
               Assegna categoria
             </button>

@@ -77,19 +77,19 @@ export function IncomeAnalysisTab({
 
       {/* Numeri chiave */}
       <section className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Entrate</div>
           <div className="mt-1 text-base font-bold text-emerald-300 tabular-nums">
             {formatCurrencyCents(summary.totalIncomeCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Uscite</div>
           <div className="mt-1 text-base font-bold text-rose-300 tabular-nums">
             {formatCurrencyCents(summary.totalExpenseCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151e1b] p-3">
+        <div className="rounded-2xl border border-white/10 bg-[#261a17] p-3">
           <div className="text-[11px] text-slate-400">Saldo</div>
           <div
             className={`mt-1 text-base font-bold tabular-nums ${
@@ -103,11 +103,11 @@ export function IncomeAnalysisTab({
 
       {activeCategory ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#151e1b] px-3.5 py-2.5">
+          <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#261a17] px-3.5 py-2.5">
             <button
               type="button"
               onClick={() => setSelectedIncomeCatId(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52c4a8]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#fbbf24]"
             >
               <ArrowLeft className="h-4 w-4" />
               Tutte le entrate

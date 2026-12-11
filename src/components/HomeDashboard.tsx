@@ -177,7 +177,7 @@ export function HomeDashboard({
           <h1 className="text-xl font-extrabold tracking-tight text-white">
             BrokeWall
           </h1>
-          <p className="text-[11px] font-medium text-[#6bd9be]">
+          <p className="text-[11px] font-medium text-[#fcd34d]">
             Another BROKE in the WALLet
           </p>
         </div>
@@ -204,20 +204,50 @@ export function HomeDashboard({
               title="Blocca app"
               className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
             >
-              <Lock className="h-3.5 w-3.5 text-[#52c4a8]" />
+              <Lock className="h-3.5 w-3.5 text-[#fbbf24]" />
               Blocca
             </button>
           )}
           <button
             type="button"
             onClick={onOpenImport}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#45b398]/35 bg-[#45b398]/15 px-3 py-1.5 text-xs font-semibold text-[#7de4ca] transition hover:bg-[#45b398]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f59e0b]/35 bg-[#f59e0b]/15 px-3 py-1.5 text-xs font-semibold text-[#fcd34d] transition hover:bg-[#f59e0b]/25"
           >
             <Upload className="h-3.5 w-3.5" />
             Importa file
           </button>
         </div>
       </div>
+
+      {/* Promemoria mensile backup */}
+      {showBackupReminder && onOpenBackup && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-100">
+          <div className="flex min-w-0 items-center gap-2">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-sky-300" />
+            <span className="truncate">
+              Promemoria mensile: fai un backup dei tuoi dati
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenBackup}
+              className="rounded-lg bg-sky-400 px-2.5 py-1 font-bold text-slate-950"
+            >
+              Backup
+            </button>
+            {onSnoozeBackupReminder && (
+              <button
+                type="button"
+                onClick={onSnoozeBackupReminder}
+                className="rounded-lg bg-white/10 px-2 py-1 text-slate-200"
+              >
+                Dopo
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <PeriodSelector value={periodState} onChange={onChangePeriod} />
 
@@ -264,17 +294,17 @@ export function HomeDashboard({
         <button
           type="button"
           onClick={() => setReimburseModalOpen(true)}
-          className="flex w-full items-center justify-between rounded-2xl border border-[#45b398]/35 bg-[#45b398]/10 px-4 py-2.5 text-left transition hover:bg-[#45b398]/15"
+          className="flex w-full items-center justify-between rounded-2xl border border-[#f59e0b]/35 bg-[#f59e0b]/10 px-4 py-2.5 text-left transition hover:bg-[#f59e0b]/15"
         >
           <div className="flex items-center gap-2.5">
-            <Scissors className="h-4 w-4 shrink-0 text-[#52c4a8]" />
-            <span className="text-xs font-semibold text-[#7de4ca]">
+            <Scissors className="h-4 w-4 shrink-0 text-[#fbbf24]" />
+            <span className="text-xs font-semibold text-[#fcd34d]">
               {reimbursementSuggestions.length === 1
                 ? '1 possibile rimborso di spesa divisa'
                 : `${reimbursementSuggestions.length} possibili rimborsi di spese divise`}
             </span>
           </div>
-          <span className="rounded-full bg-[#45b398] px-2 py-0.5 text-[11px] font-bold text-[#071612]">
+          <span className="rounded-full bg-[#f59e0b] px-2 py-0.5 text-[11px] font-bold text-[#1b1210]">
             Verifica
           </span>
         </button>
@@ -342,10 +372,10 @@ export function HomeDashboard({
       <button
         type="button"
         onClick={() => setSavingsModalOpen(true)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#151e1b] px-4 py-2.5 text-left transition hover:border-[#45b398]/40 hover:bg-[#192420]"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#261a17] px-4 py-2.5 text-left transition hover:border-[#f59e0b]/40 hover:bg-[#31201b]"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#45b398]/15 text-[#6bd9be]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#f59e0b]/15 text-[#fcd34d]">
             <PiggyBank className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -358,46 +388,16 @@ export function HomeDashboard({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="text-sm font-bold text-[#6bd9be] tabular-nums">
+          <span className="text-sm font-bold text-[#fcd34d] tabular-nums">
             {formatCurrencyCents(savingsBalanceCents)}
           </span>
           <ChevronRight className="h-4 w-4 text-slate-500" />
         </div>
       </button>
 
-      {/* Promemoria mensile backup sotto alla Hero Card */}
-      {showBackupReminder && onOpenBackup && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-100">
-          <div className="flex min-w-0 items-center gap-2">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-sky-300" />
-            <span className="truncate">
-              Promemoria mensile: fai un backup dei tuoi dati
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenBackup}
-              className="rounded-lg bg-sky-400 px-2.5 py-1 font-bold text-slate-950"
-            >
-              Backup
-            </button>
-            {onSnoozeBackupReminder && (
-              <button
-                type="button"
-                onClick={onSnoozeBackupReminder}
-                className="rounded-lg bg-white/10 px-2 py-1 text-slate-200"
-              >
-                Dopo
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Breadcrumb drill-down se dentro una macrocategoria */}
       {activeMacro && (
-        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#151e1b] px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#261a17] px-3.5 py-2.5">
           <button
             type="button"
             onClick={() => {
@@ -407,7 +407,7 @@ export function HomeDashboard({
                 setDrillMacroId(null)
               }
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52c4a8]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#fbbf24]"
           >
             <ArrowLeft className="h-4 w-4" />
             {drillSubId ? activeMacro.name : 'Tutte le categorie'}
@@ -570,7 +570,7 @@ export function HomeDashboard({
               <button
                 type="button"
                 onClick={onOpenAllMovements}
-                className="text-xs font-medium text-[#52c4a8]"
+                className="text-xs font-medium text-[#fbbf24]"
               >
                 Vedi tutti
               </button>

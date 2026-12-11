@@ -40,13 +40,13 @@ export function AnalysisView({
         </p>
       </header>
 
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#151e1b] p-1">
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#261a17] p-1">
         <button
           type="button"
           onClick={() => setSubTab('income')}
           className={`inline-flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-semibold transition ${
             subTab === 'income'
-              ? 'bg-[#45b398]/20 text-[#7de4ca]'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d]'
               : 'text-slate-400'
           }`}
         >
@@ -58,7 +58,7 @@ export function AnalysisView({
           onClick={() => setSubTab('annual')}
           className={`inline-flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-semibold transition ${
             subTab === 'annual'
-              ? 'bg-[#45b398]/20 text-[#7de4ca]'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d]'
               : 'text-slate-400'
           }`}
         >
@@ -70,7 +70,7 @@ export function AnalysisView({
           onClick={() => setSubTab('extra')}
           className={`inline-flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-semibold transition ${
             subTab === 'extra'
-              ? 'bg-[#45b398]/20 text-[#7de4ca]'
+              ? 'bg-[#f59e0b]/20 text-[#fcd34d]'
               : 'text-slate-400'
           }`}
         >

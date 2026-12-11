@@ -24,19 +24,19 @@ export function LockScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0d1311] px-5 text-slate-100">
+    <div className="flex min-h-screen items-center justify-center bg-[#1b1210] px-5 text-slate-100">
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="w-full max-w-sm space-y-5 rounded-3xl border border-white/10 bg-[#151e1b] p-6 shadow-2xl"
+        className="w-full max-w-sm space-y-5 rounded-3xl border border-white/10 bg-[#261a17] p-6 shadow-2xl"
       >
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#45b398]/15 text-[#6bd9be] ring-1 ring-[#45b398]/30">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f59e0b]/15 text-[#fcd34d] ring-1 ring-[#f59e0b]/30">
             <Lock className="h-7 w-7" />
           </div>
           <div className="mb-1 text-lg font-extrabold tracking-tight text-white">
             BrokeWall
           </div>
-          <div className="mb-3 text-[11px] font-medium text-[#6bd9be]">
+          <div className="mb-3 text-[11px] font-medium text-[#fcd34d]">
             Another BROKE in the WALLet
           </div>
           <h1 className="text-base font-bold text-white">Archivio protetto</h1>
@@ -59,7 +59,7 @@ export function LockScreen() {
             onChange={(e) => setPassphrase(e.target.value)}
             placeholder="PIN o password..."
             autoFocus
-            className="w-full rounded-2xl border border-white/10 bg-[#0d1311] py-3.5 pl-4 pr-11 text-base text-white placeholder:text-slate-500 focus:border-[#45b398] focus:outline-none"
+            className="w-full rounded-2xl border border-white/10 bg-[#1b1210] py-3.5 pl-4 pr-11 text-base text-white placeholder:text-slate-500 focus:border-[#f59e0b] focus:outline-none"
           />
           <button
             type="button"
@@ -78,13 +78,13 @@ export function LockScreen() {
         <button
           type="submit"
           disabled={unlocking || !passphrase}
-          className="w-full rounded-2xl bg-[#45b398] py-3.5 text-sm font-bold text-[#071612] shadow-lg transition hover:bg-[#52c4a8] disabled:opacity-45"
+          className="w-full rounded-2xl bg-[#f59e0b] py-3.5 text-sm font-bold text-[#1b1210] shadow-lg transition hover:bg-[#fbbf24] disabled:opacity-45"
         >
           {unlocking ? 'Decifratura in corso...' : 'Sblocca'}
         </button>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#52c4a8]" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#fbbf24]" />
           <span>Cifratura 100% locale sul dispositivo</span>
         </div>
       </form>
