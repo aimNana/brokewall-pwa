@@ -34,6 +34,8 @@ describe('Categorie e movimenti manuali su IndexedDB', () => {
       'Abbonamenti',
       'Bollette',
       'Altri',
+      'Intrattenimento',
+      'Viaggi',
     ])
     expect(incomeMacros.map((c) => c.name)).toEqual([
       'Stipendio',
@@ -41,6 +43,7 @@ describe('Categorie e movimenti manuali su IndexedDB', () => {
       'PayPal',
       'Rimborsi',
       'Altro',
+      'Affitto',
     ])
   })
 

@@ -5,6 +5,7 @@ import type {
   ImportBatch,
   ImportMapping,
   Rule,
+  SavingsEntry,
   SecureVaultRecord,
   Transaction,
 } from './types'
@@ -15,6 +16,7 @@ export class SpeseDatabase extends Dexie {
   rules!: Table<Rule, string>
   importMappings!: Table<ImportMapping, string>
   importBatches!: Table<ImportBatch, string>
+  savingsEntries!: Table<SavingsEntry, string>
   settings!: Table<AppSettings, string>
   secureVault!: Table<SecureVaultRecord, string>
 
@@ -44,6 +46,17 @@ export class SpeseDatabase extends Dexie {
       rules: 'id, kind, priority, enabled',
       importMappings: 'id, lastUsedAt',
       importBatches: 'id, importedAt',
+      settings: 'id',
+      secureVault: 'id',
+    })
+    this.version(4).stores({
+      categories: 'id, kind, parentId, sortOrder, [kind+parentId]',
+      transactions:
+        'id, date, type, status, categoryId, subcategoryId, dedupKey, importBatchId, [date+type], [status+date], createdAt',
+      rules: 'id, kind, priority, enabled',
+      importMappings: 'id, lastUsedAt',
+      importBatches: 'id, importedAt',
+      savingsEntries: 'id, date, createdAt',
       settings: 'id',
       secureVault: 'id',
     })

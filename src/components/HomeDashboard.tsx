@@ -5,13 +5,15 @@ import {
   ChevronRight,
   Lock,
   Moon,
+  PiggyBank,
   Scissors,
   ShieldAlert,
   Sun,
   Upload,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import type { Category, ChartType, Transaction } from '../db/types'
+import { computeSavingsBalanceCents } from '../db/savingsService'
+import type { Category, ChartType, SavingsEntry, Transaction } from '../db/types'
 import {
   expandTransactionAllocations,
   formatItalianPercent,
@@ -27,10 +29,12 @@ import { CategoryDistributionChart } from './CategoryDistributionChart'
 import { MovementsList } from './MovementsList'
 import { PeriodSelector } from './PeriodSelector'
 import { ReimbursementModal } from './ReimbursementModal'
+import { SavingsModal } from './SavingsModal'
 import { TransferPairsModal } from './TransferPairsModal'
 
 interface HomeDashboardProps {
   transactions: Transaction[]
+  savingsEntries: SavingsEntry[]
   categoriesById: Map<string, Category>
   globalUncategorizedCount: number
   periodState: PeriodState
@@ -51,6 +55,7 @@ interface HomeDashboardProps {
 
 export function HomeDashboard({
   transactions,
+  savingsEntries,
   categoriesById,
   globalUncategorizedCount,
   periodState,
@@ -72,6 +77,12 @@ export function HomeDashboard({
   const [drillSubId, setDrillSubId] = useState<string | null>(null)
   const [transfersModalOpen, setTransfersModalOpen] = useState(false)
   const [reimburseModalOpen, setReimburseModalOpen] = useState(false)
+  const [savingsModalOpen, setSavingsModalOpen] = useState(false)
+
+  const savingsBalanceCents = useMemo(
+    () => computeSavingsBalanceCents(savingsEntries),
+    [savingsEntries],
+  )
 
   const range = useMemo(() => getPeriodRange(periodState), [periodState])
 
@@ -322,6 +333,33 @@ export function HomeDashboard({
         </div>
       </section>
 
+      {/* Conto Risparmi separato, compatto e sempre a portata di mano */}
+      <button
+        type="button"
+        onClick={() => setSavingsModalOpen(true)}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#151e1b] px-4 py-2.5 text-left transition hover:border-[#45b398]/40 hover:bg-[#192420]"
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#45b398]/15 text-[#6bd9be]">
+            <PiggyBank className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-white">Conto Risparmi</div>
+            <div className="truncate text-[11px] text-slate-400">
+              {savingsEntries.length === 0
+                ? 'Tocca per inserire il saldo'
+                : 'Conto separato · Tocca per aggiornare'}
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="text-sm font-bold text-[#6bd9be] tabular-nums">
+            {formatCurrencyCents(savingsBalanceCents)}
+          </span>
+          <ChevronRight className="h-4 w-4 text-slate-500" />
+        </div>
+      </button>
+
       {/* Promemoria mensile backup sotto alla Hero Card */}
       {showBackupReminder && onOpenBackup && (
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-100">
@@ -551,6 +589,12 @@ export function HomeDashboard({
         isOpen={reimburseModalOpen}
         suggestions={reimbursementSuggestions}
         onClose={() => setReimburseModalOpen(false)}
+      />
+
+      <SavingsModal
+        isOpen={savingsModalOpen}
+        entries={savingsEntries}
+        onClose={() => setSavingsModalOpen(false)}
       />
     </div>
   )

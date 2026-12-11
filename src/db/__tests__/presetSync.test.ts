@@ -27,23 +27,23 @@ describe('Aggiornamento incrementale categorie e regole predefinite', () => {
       .map((c) => (c.id === 'cat-cibo' ? { ...c, name: 'Ristorazione' } : c))
     const v1Rules = buildPresetRules()
 
-    // Nuova versione v2 del catalogo con una nuova macro "Salute" + sottocategoria + regola
+    // Nuova versione futura del catalogo con una nuova macro + sottocategoria + regola inedita
     const v2CatalogCats: Category[] = [
       ...buildPresetCategories(),
       {
-        id: 'cat-salute',
-        name: 'Salute',
+        id: 'cat-benessere-futuro',
+        name: 'Benessere',
         kind: 'expense',
         parentId: null,
         color: '#14B8A6',
-        sortOrder: 6,
+        sortOrder: 8,
         monthlyBudgetCents: null,
       },
       {
-        id: 'sub-salute-farmacia',
-        name: 'Farmacia',
+        id: 'sub-benessere-dentista',
+        name: 'Dentista',
         kind: 'expense',
-        parentId: 'cat-salute',
+        parentId: 'cat-benessere-futuro',
         color: '#14B8A6',
         sortOrder: 0,
         monthlyBudgetCents: null,
@@ -52,11 +52,11 @@ describe('Aggiornamento incrementale categorie e regole predefinite', () => {
     const v2CatalogRules: Rule[] = [
       ...buildPresetRules(),
       {
-        id: 'rule-preset-expense-farmacia-new',
-        pattern: 'farmacia',
+        id: 'rule-preset-expense-dentista-futuro-new',
+        pattern: 'dentista futuro',
         kind: 'expense',
-        categoryId: 'cat-salute',
-        subcategoryId: 'sub-salute-farmacia',
+        categoryId: 'cat-benessere-futuro',
+        subcategoryId: 'sub-benessere-dentista',
         priority: 99,
         enabled: true,
         isPreset: true,
@@ -73,10 +73,10 @@ describe('Aggiornamento incrementale categorie e regole predefinite', () => {
     )
 
     expect(patch1.addedCategories.map((c) => c.id)).toEqual([
-      'cat-salute',
-      'sub-salute-farmacia',
+      'cat-benessere-futuro',
+      'sub-benessere-dentista',
     ])
-    expect(patch1.addedRules.map((r) => r.pattern)).toEqual(['farmacia'])
+    expect(patch1.addedRules.map((r) => r.pattern)).toEqual(['dentista futuro'])
     expect(patch1.addedCategories.some((c) => c.id === 'sub-shopping-vinted')).toBe(
       false,
     )

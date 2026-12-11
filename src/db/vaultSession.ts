@@ -16,6 +16,7 @@ import type {
   ImportBatch,
   ImportMapping,
   Rule,
+  SavingsEntry,
   SecureVaultRecord,
   Transaction,
 } from './types'
@@ -32,6 +33,7 @@ export interface VaultData {
   rules: Rule[]
   importMappings: ImportMapping[]
   importBatches?: ImportBatch[]
+  savingsEntries?: SavingsEntry[]
 }
 
 export interface VaultStateView {
@@ -48,6 +50,7 @@ const EMPTY_DATA: VaultData = {
   rules: [],
   importMappings: [],
   importBatches: [],
+  savingsEntries: [],
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -152,6 +155,7 @@ export class VaultSession {
       rules,
       importMappings,
       importBatches,
+      savingsEntries,
       settings,
     ] = await Promise.all([
       this.database.categories.orderBy('sortOrder').toArray(),
@@ -159,6 +163,7 @@ export class VaultSession {
       this.database.rules.orderBy('priority').toArray(),
       this.database.importMappings.orderBy('lastUsedAt').reverse().toArray(),
       this.database.importBatches.orderBy('importedAt').reverse().toArray(),
+      this.database.savingsEntries.orderBy('date').reverse().toArray(),
       this.database.settings.get('app'),
     ])
     this.data = {
@@ -167,6 +172,7 @@ export class VaultSession {
       rules,
       importMappings,
       importBatches,
+      savingsEntries,
     }
     if (settings) this.settings = { ...DEFAULT_SETTINGS, ...settings }
     if (notify) this.emit()
@@ -175,11 +181,14 @@ export class VaultSession {
   private async clearPlainTables(): Promise<void> {
     await this.database.transaction(
       'rw',
-      this.database.categories,
-      this.database.transactions,
-      this.database.rules,
-      this.database.importMappings,
-      this.database.importBatches,
+      [
+        this.database.categories,
+        this.database.transactions,
+        this.database.rules,
+        this.database.importMappings,
+        this.database.importBatches,
+        this.database.savingsEntries,
+      ],
       async () => {
         await Promise.all([
           this.database.categories.clear(),
@@ -187,6 +196,7 @@ export class VaultSession {
           this.database.rules.clear(),
           this.database.importMappings.clear(),
           this.database.importBatches.clear(),
+          this.database.savingsEntries.clear(),
         ])
       },
     )
@@ -231,6 +241,7 @@ export class VaultSession {
     this.data = {
       ...nextData,
       importBatches: nextData.importBatches ?? [],
+      savingsEntries: nextData.savingsEntries ?? [],
     }
     this.emit()
     await this.enqueueEncryptedPersist(
@@ -258,6 +269,7 @@ export class VaultSession {
       rules: [...this.data.rules],
       importMappings: [...this.data.importMappings],
       importBatches: [...(this.data.importBatches ?? [])],
+      savingsEntries: [...(this.data.savingsEntries ?? [])],
     }
 
     await this.enqueueEncryptedPersist(
@@ -305,6 +317,7 @@ export class VaultSession {
       rules: decrypted.rules ?? [],
       importMappings: decrypted.importMappings ?? [],
       importBatches: decrypted.importBatches ?? [],
+      savingsEntries: decrypted.savingsEntries ?? [],
     }
 
     const currentSettings =
@@ -415,6 +428,7 @@ export class VaultSession {
         this.database.rules,
         this.database.importMappings,
         this.database.importBatches,
+        this.database.savingsEntries,
         this.database.secureVault,
       ],
       async () => {
@@ -424,6 +438,9 @@ export class VaultSession {
         await this.database.importMappings.bulkPut(snapshot.importMappings)
         if ((snapshot.importBatches ?? []).length > 0) {
           await this.database.importBatches.bulkPut(snapshot.importBatches ?? [])
+        }
+        if ((snapshot.savingsEntries ?? []).length > 0) {
+          await this.database.savingsEntries.bulkPut(snapshot.savingsEntries ?? [])
         }
         await this.database.secureVault.delete('main')
       },
@@ -448,6 +465,7 @@ export class VaultSession {
     const normalized: VaultData = {
       ...nextData,
       importBatches: nextData.importBatches ?? [],
+      savingsEntries: nextData.savingsEntries ?? [],
     }
     if (this.status === 'unlocked') {
       await this.commitEncryptedData(normalized)
@@ -461,6 +479,7 @@ export class VaultSession {
         this.database.rules,
         this.database.importMappings,
         this.database.importBatches,
+        this.database.savingsEntries,
       ],
       async () => {
         await Promise.all([
@@ -469,6 +488,7 @@ export class VaultSession {
           this.database.rules.clear(),
           this.database.importMappings.clear(),
           this.database.importBatches.clear(),
+          this.database.savingsEntries.clear(),
         ])
         await this.database.categories.bulkPut(normalized.categories)
         await this.database.transactions.bulkPut(normalized.transactions)
@@ -476,6 +496,9 @@ export class VaultSession {
         await this.database.importMappings.bulkPut(normalized.importMappings)
         if ((normalized.importBatches ?? []).length > 0) {
           await this.database.importBatches.bulkPut(normalized.importBatches ?? [])
+        }
+        if ((normalized.savingsEntries ?? []).length > 0) {
+          await this.database.savingsEntries.bulkPut(normalized.savingsEntries ?? [])
         }
       },
     )

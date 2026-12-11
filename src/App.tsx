@@ -147,6 +147,7 @@ export function App() {
         {activeTab === 'home' && (
           <HomeDashboard
             transactions={transactions}
+            savingsEntries={vault.data.savingsEntries ?? []}
             categoriesById={categoriesById}
             globalUncategorizedCount={uncategorizedCount}
             periodState={periodState}

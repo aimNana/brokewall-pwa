@@ -54,6 +54,11 @@ const PRESET_CATEGORIES: PresetMacro[] = [
       { id: 'sub-cibo-deliveroo', name: 'Deliveroo' },
       { id: 'sub-cibo-ristoranti', name: 'Ristoranti' },
       { id: 'sub-cibo-bar', name: 'Bar e caffè' },
+      { id: 'sub-cibo-distributore', name: 'Distributore Automatico' },
+      { id: 'sub-cibo-poke', name: 'Pokè' },
+      { id: 'sub-cibo-mcdonalds', name: "McDonald's" },
+      { id: 'sub-cibo-kfc', name: 'KFC' },
+      { id: 'sub-cibo-burgerking', name: 'Burger King' },
     ],
   },
   {
@@ -65,6 +70,11 @@ const PRESET_CATEGORIES: PresetMacro[] = [
       { id: 'sub-spesa-lidl', name: 'Lidl' },
       { id: 'sub-spesa-coop', name: 'Coop' },
       { id: 'sub-spesa-altro', name: 'Altro supermercati' },
+      { id: 'sub-spesa-eurospin', name: 'Eurospin' },
+      { id: 'sub-spesa-pam', name: 'Pam' },
+      { id: 'sub-spesa-farmacia', name: 'Farmacia' },
+      { id: 'sub-spesa-famila', name: 'Famila' },
+      { id: 'sub-spesa-conad', name: 'Conad' },
     ],
   },
   {
@@ -75,6 +85,7 @@ const PRESET_CATEGORIES: PresetMacro[] = [
     subcategories: [
       { id: 'sub-abb-netflix', name: 'Netflix' },
       { id: 'sub-abb-altri', name: 'Altri abbonamenti' },
+      { id: 'sub-abb-google', name: 'Google' },
     ],
   },
   {
@@ -87,6 +98,9 @@ const PRESET_CATEGORIES: PresetMacro[] = [
       { id: 'sub-bollette-gas', name: 'Gas' },
       { id: 'sub-bollette-internet', name: 'Internet e telefono' },
       { id: 'sub-bollette-altro', name: 'Altro' },
+      { id: 'sub-bollette-bollo', name: 'Imposta Bollo' },
+      { id: 'sub-bollette-very', name: 'Very Mobile' },
+      { id: 'sub-bollette-affitto', name: 'Affitto' },
     ],
   },
   {
@@ -97,7 +111,27 @@ const PRESET_CATEGORIES: PresetMacro[] = [
     subcategories: [
       { id: 'sub-altri-paypal', name: 'PayPal' },
       { id: 'sub-altri-varie', name: 'Varie' },
+      { id: 'sub-altri-veterinario', name: 'Veterinario' },
+      { id: 'sub-altri-gommista', name: 'Gommista' },
     ],
+  },
+  {
+    id: 'cat-intrattenimento',
+    name: 'Intrattenimento',
+    kind: 'expense',
+    color: '#EC4899',
+    subcategories: [
+      { id: 'sub-intr-steam', name: 'Steam' },
+      { id: 'sub-intr-feltrinelli', name: 'Feltrinelli' },
+      { id: 'sub-intr-cinema', name: 'Cinema' },
+    ],
+  },
+  {
+    id: 'cat-viaggi',
+    name: 'Viaggi',
+    kind: 'expense',
+    color: '#14B8A6',
+    subcategories: [{ id: 'sub-viaggi-treno', name: 'Treno' }],
   },
   // Entrate
   { id: 'inc-stipendio', name: 'Stipendio', kind: 'income', color: '#22C55E' },
@@ -105,6 +139,7 @@ const PRESET_CATEGORIES: PresetMacro[] = [
   { id: 'inc-paypal', name: 'PayPal', kind: 'income', color: '#3B82F6' },
   { id: 'inc-rimborsi', name: 'Rimborsi', kind: 'income', color: '#06B6D4' },
   { id: 'inc-altro', name: 'Altro', kind: 'income', color: '#84CC16' },
+  { id: 'inc-affitto', name: 'Affitto', kind: 'income', color: '#A855F7' },
 ]
 
 export function buildPresetCategories(): Category[] {
@@ -170,8 +205,11 @@ const PRESET_RULES_DEFS: PresetRuleDef[] = [
   { pattern: 'ristorante', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-ristoranti' },
   { pattern: 'pizzeria', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-ristoranti' },
   { pattern: 'trattoria', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-ristoranti' },
-  { pattern: 'mcdonald', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-ristoranti' },
-  { pattern: 'burger king', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-ristoranti' },
+  { pattern: 'mcdonald', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-mcdonalds' },
+  { pattern: 'burger king', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-burgerking' },
+  { pattern: 'kfc', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-kfc' },
+  { pattern: 'venpay', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-distributore' },
+  { pattern: 'poke', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-poke' },
   { pattern: 'starbucks', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-bar' },
   { pattern: 'autogrill', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-bar' },
   { pattern: 'pasticceria', kind: 'expense', categoryId: 'cat-cibo', subcategoryId: 'sub-cibo-bar' },
@@ -184,13 +222,15 @@ const PRESET_RULES_DEFS: PresetRuleDef[] = [
   { pattern: 'unicoop', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-coop' },
   { pattern: 'coop', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-coop' },
   { pattern: 'esselunga', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
-  { pattern: 'conad', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
+  { pattern: 'conad', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-conad' },
   { pattern: 'carrefour', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
-  { pattern: 'eurospin', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
+  { pattern: 'eurospin', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-eurospin' },
+  { pattern: 'famila', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-famila' },
+  { pattern: 'farmacia', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-farmacia' },
   { pattern: 'aldi', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
   { pattern: 'despar', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
   { pattern: 'penny', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
-  { pattern: 'pam', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
+  { pattern: 'pam', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-pam' },
   { pattern: 'md', kind: 'expense', categoryId: 'cat-spesa', subcategoryId: 'sub-spesa-altro' },
 
   // Abbonamenti
@@ -200,10 +240,14 @@ const PRESET_RULES_DEFS: PresetRuleDef[] = [
   { pattern: 'disney', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-altri' },
   { pattern: 'dazn', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-altri' },
   { pattern: 'icloud', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-altri' },
-  { pattern: 'google one', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-altri' },
+  { pattern: 'google one', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-google' },
+  { pattern: 'google play', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-google' },
   { pattern: 'youtube', kind: 'expense', categoryId: 'cat-abbonamenti', subcategoryId: 'sub-abb-altri' },
 
   // Bollette
+  { pattern: 'imposta bollo', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-bollo' },
+  { pattern: 'affitto', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-affitto' },
+  { pattern: 'very', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-very' },
   { pattern: 'enel', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-luce' },
   { pattern: 'eni plenitude', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-luce' },
   { pattern: 'sorgenia', kind: 'expense', categoryId: 'cat-bollette', subcategoryId: 'sub-bollette-luce' },
@@ -223,6 +267,17 @@ const PRESET_RULES_DEFS: PresetRuleDef[] = [
 
   // Altri Uscite
   { pattern: 'paypal', kind: 'expense', categoryId: 'cat-altri', subcategoryId: 'sub-altri-paypal' },
+  { pattern: 'veterinario', kind: 'expense', categoryId: 'cat-altri', subcategoryId: 'sub-altri-veterinario' },
+  { pattern: 'gommista', kind: 'expense', categoryId: 'cat-altri', subcategoryId: 'sub-altri-gommista' },
+  { pattern: 'pneumatici', kind: 'expense', categoryId: 'cat-altri', subcategoryId: 'sub-altri-gommista' },
+
+  // Intrattenimento & Viaggi
+  { pattern: 'steam', kind: 'expense', categoryId: 'cat-intrattenimento', subcategoryId: 'sub-intr-steam' },
+  { pattern: 'feltrinelli', kind: 'expense', categoryId: 'cat-intrattenimento', subcategoryId: 'sub-intr-feltrinelli' },
+  { pattern: 'uci cinemas', kind: 'expense', categoryId: 'cat-intrattenimento', subcategoryId: 'sub-intr-cinema' },
+  { pattern: 'cineplex', kind: 'expense', categoryId: 'cat-intrattenimento', subcategoryId: 'sub-intr-cinema' },
+  { pattern: 'trenitalia', kind: 'expense', categoryId: 'cat-viaggi', subcategoryId: 'sub-viaggi-treno' },
+  { pattern: 'italo', kind: 'expense', categoryId: 'cat-viaggi', subcategoryId: 'sub-viaggi-treno' },
 
   // Entrate
   { pattern: 'stipendio', kind: 'income', categoryId: 'inc-stipendio', subcategoryId: null },

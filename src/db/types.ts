@@ -70,6 +70,18 @@ export interface ImportBatch {
   transactionCount: number
 }
 
+export type SavingsEntryKind = 'deposit' | 'withdrawal' | 'adjustment'
+
+export interface SavingsEntry {
+  id: string
+  date: string
+  /** Variazione firmata in centesimi (+ versa / - preleva / rettifica saldo) */
+  deltaCents: number
+  kind: SavingsEntryKind
+  note: string
+  createdAt: number
+}
+
 export interface Rule {
   id: string
   pattern: string

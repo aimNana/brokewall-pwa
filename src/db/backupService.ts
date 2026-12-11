@@ -92,6 +92,12 @@ export function parseBackupFileText(text: string): ParsedBackupFile {
             importMappings: Array.isArray(data.importMappings)
               ? (data.importMappings as VaultData['importMappings'])
               : [],
+            importBatches: Array.isArray(data.importBatches)
+              ? (data.importBatches as VaultData['importBatches'])
+              : [],
+            savingsEntries: Array.isArray(data.savingsEntries)
+              ? (data.savingsEntries as VaultData['savingsEntries'])
+              : [],
           },
         },
       }
